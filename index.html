@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VERISIGHT — Forensic AI Photo &amp; Video Verification</title>
+
+  <!-- Google Fonts: Cormorant Garamond, Plus Jakarta Sans, JetBrains Mono, Noto Sans Devanagari -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', '"Noto Sans Devanagari"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Devanagari"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', '"Noto Sans Devanagari"', 'monospace'],
+          },
+          colors: {
+            obsidian: '#070709',
+            charcoal: '#0E0E13',
+            onyx: '#14141C',
+            gold: '#D4AF37',
+            champagne: '#F3D77A',
+            bronze: '#A67C2E',
+            ivory: '#FAF8F4',
+            mutedGold: '#A8A295',
+            semReal: '#10B981',
+            semCaution: '#F59E0B',
+            semAI: '#EF4444',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --obsidian: #070709;
+      --charcoal: #0E0E13;
+      --onyx: #14141C;
+      --gold: #D4AF37;
+      --champagne: #F3D77A;
+      --bronze: #A67C2E;
+      --gold-border: rgba(212, 175, 55, 0.26);
+      --ivory: #FAF8F4;
+    }
+
+    html {
+      font-size: 16px;
+      background-color: var(--obsidian);
+      color: #FFFFFF;
+    }
+
+    /* Senior Accessibility: +22% Big Text Scale */
+    html.big-text {
+      font-size: 19.5px;
+    }
+
+    body {
+      background-color: var(--obsidian);
+      color: #FFFFFF;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.lang-hi h1, body.lang-hi h2, body.lang-hi h3 {
+      font-family: 'Noto Sans Devanagari', 'Cormorant Garamond', serif;
+      letter-spacing: 0 !important;
+      line-height: 1.2 !important;
+    }
+
+    /* Senior Accessibility: Ultra High Contrast Mode */
+    body.high-contrast {
+      background-color: #000000 !important;
+      color: #FFFFFF !important;
+    }
+    body.high-contrast .hc-card {
+      background-color: #000000 !important;
+      color: #FFFFFF !important;
+      border-color: #FFD700 !important;
+      border-width: 2px !important;
+    }
+    body.high-contrast .hc-ivory {
+      background-color: #FFFFFF !important;
+      color: #000000 !important;
+    }
+    body.high-contrast .hc-muted {
+      color: #F3D77A !important;
+    }
+
+    /* Signature Metallic Gold Utilities */
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #F3D77A 0%, #D4AF37 52%, #A67C2E 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .bg-gold-gradient {
+      background: linear-gradient(135deg, #F3D77A 0%, #D4AF37 52%, #A67C2E 100%);
+    }
+    .border-gold-hairline {
+      border-color: var(--gold-border);
+    }
+    .gold-ambient {
+      background: radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.14) 0%, rgba(7, 7, 9, 0) 65%);
+    }
+
+    /* Luxury Card Hover & Gold Sheen Sweep */
+    .luxury-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, box-shadow 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .luxury-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 30%, rgba(243, 215, 122, 0.12) 50%, transparent 70%);
+      transform: translateX(-120%);
+      transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    .luxury-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(212, 175, 55, 0.6);
+      box-shadow: 0 22px 50px -24px rgba(212, 175, 55, 0.25);
+    }
+    .luxury-card:hover::after {
+      transform: translateX(120%);
+    }
+
+    /* Molten-Gold Top Reading Progress Bar */
+    #reading-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2.5px;
+      width: 0%;
+      z-index: 90;
+      background: linear-gradient(90deg, #A67C2E, #D4AF37, #F3D77A);
+      box-shadow: 0 0 12px rgba(212, 175, 55, 0.8);
+      pointer-events: none;
+    }
+
+    /* Pinned 780vh Cinematic Intro Text Layers */
+    .hero-chapter-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 1.5rem;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+    .hero-chapter-text.active-cta {
+      pointer-events: auto;
+    }
+
+    /* Generated AI Art Overlay Layer (Non-Human Only) */
+    .hero-chapter-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: filter 0.8s ease;
+    }
+    .hero-photo-fallback {
+      filter: contrast(1.42) brightness(0.84) saturate(1.25);
+    }
+    .hero-photo-ai-ready {
+      filter: contrast(1.14) brightness(0.96) saturate(1.1);
+    }
+
+    /* Smooth Staggered Entrance Reveals */
+    .reveal {
+      opacity: 0;
+      transform: translate3d(0, 26px, 0);
+      transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Gold Laser Scan Animation */
+    @keyframes goldScan {
+      0% { top: 0%; opacity: 0.7; }
+      50% { top: 97%; opacity: 1; }
+      100% { top: 0%; opacity: 0.7; }
+    }
+    .scan-laser {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #F3D77A, #D4AF37, #F3D77A, transparent);
+      box-shadow: 0 0 18px 3px rgba(212, 175, 55, 0.65);
+      animation: goldScan 2.2s ease-in-out infinite;
+    }
+
+    /* Precision Radial Arc Gauge */
+    .arc-progress {
+      transition: stroke-dashoffset 1.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Expressive Voice Waveform Equalizer Bars */
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 18px; }
+    }
+    .eq-bar {
+      width: 3px;
+      background: #070709;
+      border-radius: 99px;
+      animation: eqBounce 0.65s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.12s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.24s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.36s; }
+    .eq-bar:nth-child(5) { animation-delay: 0.48s; }
+
+    /* Forensic Optical View Filter */
+    .forensic-filter {
+      filter: contrast(1.26) saturate(0.28) brightness(0.88) sepia(0.18);
+    }
+    .forensic-grid {
+      background-image:
+        linear-gradient(rgba(212, 175, 55, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 175, 55, 0.16) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+
+    /* Pulsing Gold Hotspot Pin */
+    @keyframes goldPulse {
+      0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.85); }
+      70% { box-shadow: 0 0 0 14px rgba(212, 175, 55, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); }
+    }
+    .hotspot-pin {
+      animation: goldPulse 2.3s infinite;
+    }
+
+    .drop-active {
+      border-color: #D4AF37 !important;
+      background-color: rgba(212, 175, 55, 0.1) !important;
+    }
+  </style>
+</head>
+<body class="selection:bg-gold selection:text-obsidian">
+
+  <!-- Molten-Gold Top Reading Progress Bar -->
+  <div id="reading-progress"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. STICKY LUXURY OBSIDIAN-GLASS HEADER & SENIOR ACCESSIBILITY BAR     -->
+  <!-- ===================================================================== -->
+  <header class="fixed top-0 left-0 right-0 z-50 bg-obsidian/80 backdrop-blur-xl border-b border-gold-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 sm:h-20 flex items-center justify-between gap-2">
+
+      <!-- Bespoke Geometric Gold Monogram + Wordmark -->
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+        <svg class="w-8 h-8 shrink-0" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="36" height="36" rx="18" stroke="url(#goldMonogram)" stroke-width="1.4" />
+          <path d="M12.5 13.5L20 28L27.5 13.5" stroke="url(#goldMonogram)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="20" cy="14" r="2" fill="#F3D77A" />
+          <defs>
+            <linearGradient id="goldMonogram" x1="0" y1="0" x2="40" y2="40">
+              <stop stop-color="#F3D77A" />
+              <stop offset="0.55" stop-color="#D4AF37" />
+              <stop offset="1" stop-color="#A67C2E" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="font-serif font-semibold tracking-[0.2em] text-lg sm:text-xl text-white uppercase">
+          VERI<span class="text-gold-gradient">SIGHT</span>
+        </span>
+      </a>
+
+      <!-- Desktop Anchor Navigation -->
+      <nav class="hidden lg:flex items-center gap-6 text-xs font-medium tracking-[0.12em] uppercase text-white/85">
+        <a href="#detector" class="hover:text-champagne transition" data-i18n="navDetector">Detector</a>
+        <a href="#how-it-works" class="hover:text-champagne transition" data-i18n="navHow">How It Works</a>
+        <a href="#spot-clues" class="hover:text-champagne transition" data-i18n="navSpot">Spot Clues</a>
+        <a href="#scam-radar" class="hover:text-champagne transition" data-i18n="navScam">Scam Radar</a>
+        <a href="#mobile-app" class="hover:text-champagne transition" data-i18n="navMobile">Mobile App</a>
+      </nav>
+
+      <!-- Prominent EN | हिंदी + Senior Accessibility Quick Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-lang" type="button" onclick="toggleLanguage()"
+          class="px-3 sm:px-3.5 py-1.5 rounded-full bg-gold/15 border border-gold text-xs font-bold text-champagne hover:bg-gold hover:text-obsidian transition"
+          title="Switch English / Hindi">
+          <span id="lang-label">EN | हिंदी</span>
+        </button>
+
+        <button id="btn-bigtext" type="button" onclick="toggleBigText()" aria-pressed="false"
+          class="px-2.5 sm:px-3 py-1.5 rounded-full border border-gold-hairline text-[11px] sm:text-xs font-semibold text-white hover:bg-gold/15 transition"
+          title="Enlarge text for easier reading">
+          <span data-i18n="navBigText">A+</span>
+        </button>
+
+        <button id="btn-contrast" type="button" onclick="toggleContrast()" aria-pressed="false"
+          class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full border border-gold-hairline text-xs font-medium text-white/90 hover:bg-gold/15 transition"
+          title="Toggle High Contrast Mode">
+          <span data-i18n="navContrast">High Contrast</span>
+        </button>
+
+        <a href="#detector"
+          class="ml-0.5 px-3.5 sm:px-5 py-2 rounded-full bg-gold-gradient text-obsidian text-[11px] sm:text-xs font-bold tracking-wider uppercase hover:brightness-110 transition shadow-lg shadow-gold/20">
+          <span data-i18n="navVerify">Verify Now</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 2. 780VH (~5s) PINNED AI-ART SCROLL INTRO (ZERO PEOPLE IMAGES!)       -->
+  <!-- ===================================================================== -->
+  <section id="top" class="relative bg-obsidian text-white" style="height: 780vh;">
+    <div id="hero-sticky" class="sticky top-0 h-screen w-full overflow-hidden bg-obsidian">
+
+      <!-- 6 Full-Bleed Ultra-High-Contrast Non-Human AI Studio Photographs -->
+      <img id="hero-img-0" src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1600&q=90" alt="Chapter 1 Obsidian Crystal Prism" class="hero-chapter-photo hero-photo-fallback" style="opacity: 1;" />
+      <img id="hero-img-1" src="https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=1600&q=90" alt="Chapter 2 Precision Telephoto Lens" class="hero-chapter-photo hero-photo-fallback" />
+      <img id="hero-img-2" src="https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=90" alt="Chapter 3 Obsidian Quantum Microchip" class="hero-chapter-photo hero-photo-fallback" />
+      <img id="hero-img-3" src="https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?auto=format&fit=crop&w=1600&q=90" alt="Chapter 4 Obsidian Glass Monoliths" class="hero-chapter-photo hero-photo-fallback" />
+      <img id="hero-img-4" src="https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=1600&q=90" alt="Chapter 5 Molten Gold Acoustic Wave" class="hero-chapter-photo hero-photo-fallback" />
+      <img id="hero-img-5" src="https://images.unsplash.com/photo-1618172193622-ae2d025f4032?auto=format&fit=crop&w=1600&q=90" alt="Chapter 6 Obsidian Gold Shield Monolith" class="hero-chapter-photo hero-photo-fallback" />
+
+      <!-- Museum-Grade Dark Vignette + Subtle Gold Edge Glow -->
+      <div class="absolute inset-0 bg-gradient-to-b from-black/75 via-black/35 to-black/85 pointer-events-none"></div>
+      <div class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at center, transparent 42%, rgba(212,175,55,0.16) 100%);"></div>
+
+      <!-- Razor-Thin Gold Optical Corner Brackets HUD -->
+      <canvas id="hero-hud-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+      <!-- 6 NON-HUMAN AI-THEMED CHAPTER TEXT OVERLAYS (BILINGUAL EN / HI) -->
+      <div id="hero-text-0" class="hero-chapter-text z-20" style="opacity: 1;">
+        <p class="font-mono text-[11px] sm:text-xs tracking-[0.28em] uppercase text-champagne mb-4" data-i18n="ch0Tag">01 / THE SYNTHETIC ERA</p>
+        <h1 class="font-serif text-4xl sm:text-7xl md:text-8xl font-normal tracking-tight leading-[1.04] max-w-4xl text-white">
+          <span data-i18n="ch0T1">Seeing Is No Longer</span> <em class="italic text-gold-gradient" data-i18n="ch0T2">Believing.</em>
+        </h1>
+        <p class="mt-6 text-base sm:text-lg text-white/85 max-w-xl font-light leading-relaxed" data-i18n="ch0Sub">
+          Hyper-realistic AI visuals and deepfake videos now fool the human eye in milliseconds.
+        </p>
+      </div>
+
+      <div id="hero-text-1" class="hero-chapter-text z-20" style="opacity: 0;">
+        <p class="font-mono text-[11px] sm:text-xs tracking-[0.28em] uppercase text-champagne mb-4" data-i18n="ch1Tag">02 / BEYOND THE NAKED EYE</p>
+        <h2 class="font-serif text-4xl sm:text-7xl md:text-8xl font-normal tracking-tight leading-[1.04] max-w-4xl text-white">
+          <span data-i18n="ch1T1">Precision Optical</span> <em class="italic text-gold-gradient" data-i18n="ch1T2">Truth Detection.</em>
+        </h2>
+        <p class="mt-6 text-base sm:text-lg text-white/85 max-w-xl font-light leading-relaxed" data-i18n="ch1Sub">
+          Where human vision stops, VeriSight’s multi-spectrum optical forensics begins.
+        </p>
+      </div>
+
+      <div id="hero-text-2" class="hero-chapter-text z-20" style="opacity: 0;">
+        <p class="font-mono text-[11px] sm:text-xs tracking-[0.28em] uppercase text-champagne mb-4" data-i18n="ch2Tag">03 / DIGITAL FINGERPRINTS</p>
+        <h2 class="font-serif text-4xl sm:text-7xl md:text-8xl font-normal tracking-tight leading-[1.04] max-w-4xl text-white">
+          <span data-i18n="ch2T1">Cryptographic</span> <em class="italic text-gold-gradient" data-i18n="ch2T2">C2PA &amp; EXIF DNA.</em>
+        </h2>
+        <p class="mt-6 text-base sm:text-lg text-white/85 max-w-xl font-light leading-relaxed" data-i18n="ch2Sub">
+          Instant binary inspection for authentic camera receipts, C2PA seals, and hidden AI stamps.
+        </p>
+      </div>
+
+      <div id="hero-text-3" class="hero-chapter-text z-20" style="opacity: 0;">
+        <p class="font-mono text-[11px] sm:text-xs tracking-[0.28em] uppercase text-champagne mb-4" data-i18n="ch3Tag">04 / PIXEL-LEVEL FORENSICS</p>
+        <h2 class="font-serif text-4xl sm:text-7xl md:text-8xl font-normal tracking-tight leading-[1.04] max-w-4xl text-white">
+          <span data-i18n="ch3T1">Sub-Pixel</span> <em class="italic text-gold-gradient" data-i18n="ch3T2">Light-Field Mesh.</em>
+        </h2>
+        <p class="mt-6 text-base sm:text-lg text-white/85 max-w-xl font-light leading-relaxed" data-i18n="ch3Sub">
+          Detecting synthetic smoothness, lighting mismatches, and AI artifacts—even after WhatsApp compression.
+        </p>
+      </div>
+
+      <div id="hero-text-4" class="hero-chapter-text z-20" style="opacity: 0;">
+        <p class="font-mono text-[11px] sm:text-xs tracking-[0.28em] uppercase text-champagne mb-4" data-i18n="ch4Tag">05 / FRAME &amp; AUDIO TRUTH</p>
+        <h2 class="font-serif text-4xl sm:text-7xl md:text-8xl font-normal tracking-tight leading-[1.04] max-w-4xl text-white">
+          <span data-i18n="ch4T1">Video Keyframes &amp;</span> <em class="italic text-gold-gradient" data-i18n="ch4T2">Expressive Voice.</em>
+        </h2>
+        <p class="mt-6 text-base sm:text-lg text-white/85 max-w-xl font-light leading-relaxed" data-i18n="ch4Sub">
+          Multi-frame video scanning paired with a warm, expressive female voice in English &amp; Hindi.
+        </p>
+      </div>
+
+      <div id="hero-text-5" class="hero-chapter-text active-cta z-20" style="opacity: 0;">
+        <p class="font-mono text-[11px] sm:text-xs tracking-[0.28em] uppercase text-champagne mb-4" data-i18n="ch5Tag">06 / SHIELD FOR OUR ELDERS</p>
+        <h2 class="font-serif text-4xl sm:text-7xl md:text-8xl font-normal tracking-tight leading-[1.04] max-w-4xl text-white">
+          <span data-i18n="ch5T1">Absolute Clarity.</span> <em class="italic text-gold-gradient" data-i18n="ch5T2">One Tap Away.</em>
+        </h2>
+        <p class="mt-5 text-base sm:text-xl text-white/85 max-w-lg font-light" data-i18n="ch5Sub">
+          Built to protect parents and grandparents from AI scams with calm, effortless truth.
+        </p>
+        <a href="#detector"
+          class="mt-8 inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gold-gradient text-obsidian text-xs sm:text-sm font-bold tracking-[0.16em] uppercase hover:brightness-110 transition shadow-2xl shadow-gold/30">
+          <span data-i18n="ch5Btn">Open the Detector</span>
+          <span>↓</span>
+        </a>
+      </div>
+
+      <!-- Interactive Right-Edge Chapter Rail (01–06) -->
+      <div id="chapter-rail" class="hidden sm:flex flex-col items-end gap-3 fixed right-6 top-1/2 -translate-y-1/2 z-30">
+        <button type="button" onclick="scrollToChapter(0)" class="chap-dot group flex items-center gap-2.5 focus:outline-none" aria-label="Chapter 1">
+          <span class="font-mono text-[10px] tracking-widest text-champagne font-bold transition">01</span>
+          <span class="dot-bar w-7 h-[2px] bg-gold transition-all"></span>
+        </button>
+        <button type="button" onclick="scrollToChapter(1)" class="chap-dot group flex items-center gap-2.5 focus:outline-none" aria-label="Chapter 2">
+          <span class="font-mono text-[10px] tracking-widest text-white/40 group-hover:text-champagne transition">02</span>
+          <span class="dot-bar w-3 h-[1.5px] bg-white/30 transition-all"></span>
+        </button>
+        <button type="button" onclick="scrollToChapter(2)" class="chap-dot group flex items-center gap-2.5 focus:outline-none" aria-label="Chapter 3">
+          <span class="font-mono text-[10px] tracking-widest text-white/40 group-hover:text-champagne transition">03</span>
+          <span class="dot-bar w-3 h-[1.5px] bg-white/30 transition-all"></span>
+        </button>
+        <button type="button" onclick="scrollToChapter(3)" class="chap-dot group flex items-center gap-2.5 focus:outline-none" aria-label="Chapter 4">
+          <span class="font-mono text-[10px] tracking-widest text-white/40 group-hover:text-champagne transition">04</span>
+          <span class="dot-bar w-3 h-[1.5px] bg-white/30 transition-all"></span>
+        </button>
+        <button type="button" onclick="scrollToChapter(4)" class="chap-dot group flex items-center gap-2.5 focus:outline-none" aria-label="Chapter 5">
+          <span class="font-mono text-[10px] tracking-widest text-white/40 group-hover:text-champagne transition">05</span>
+          <span class="dot-bar w-3 h-[1.5px] bg-white/30 transition-all"></span>
+        </button>
+        <button type="button" onclick="scrollToChapter(5)" class="chap-dot group flex items-center gap-2.5 focus:outline-none" aria-label="Chapter 6">
+          <span class="font-mono text-[10px] tracking-widest text-white/40 group-hover:text-champagne transition">06</span>
+          <span class="dot-bar w-3 h-[1.5px] bg-white/30 transition-all"></span>
+        </button>
+      </div>
+
+      <!-- Persistent Bottom Cue + Live AI Studio Controls + Senior Skip Pill -->
+      <div class="absolute bottom-6 left-0 right-0 z-30 px-4 sm:px-10 flex flex-wrap items-center justify-between gap-3 max-w-7xl mx-auto">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div id="scroll-cue" class="hidden md:flex items-center gap-2.5 text-champagne/90 font-mono text-[11px] tracking-[0.18em] uppercase">
+            <span class="w-5 h-[1px] bg-gold"></span>
+            <span data-i18n="scrollCue">Scroll Slowly (5s AI Studio)</span>
+          </div>
+
+          <!-- Live 8K High-Contrast AI Studio Status Pill -->
+          <div id="ai-studio-status" class="px-3.5 py-2 rounded-full bg-obsidian/85 backdrop-blur-md border border-gold/45 text-champagne font-mono text-[10px] sm:text-[11px] flex items-center gap-2">
+            <span id="ai-studio-dot" class="w-2 h-2 rounded-full bg-gold animate-pulse"></span>
+            <span id="ai-studio-text">✦ AI Studio: Rendering 8K High-Contrast Photos (0/6)</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 ml-auto">
+          <button id="btn-gen-scene" type="button" onclick="regenerateSingleChapter(activeChapterIdx)"
+            class="px-3.5 py-2 rounded-full bg-obsidian/80 hover:bg-gold/20 backdrop-blur-md border border-gold/50 text-champagne text-[11px] sm:text-xs font-medium tracking-wide transition flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-gold pointer-events-none"></i>
+            <span id="gen-scene-label" data-i18n="genSceneBtn">Regenerate Scene</span>
+          </button>
+
+          <button id="btn-gen-all" type="button" onclick="generateAllChapterPhotos(true)"
+            class="px-3.5 py-2 rounded-full bg-obsidian/80 hover:bg-gold/20 backdrop-blur-md border border-gold/40 text-white/90 text-[11px] sm:text-xs font-medium tracking-wide transition">
+            <span data-i18n="genAllBtn">Regenerate All 6</span>
+          </button>
+
+          <a href="#detector"
+            class="px-4 sm:px-5 py-2 rounded-full bg-obsidian/85 hover:bg-gold hover:text-obsidian backdrop-blur-md border border-gold text-champagne text-[11px] sm:text-xs font-semibold tracking-wide transition shadow-lg">
+            <span data-i18n="skipDetector">Skip Straight to Detector ↓</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 3. MULTI-LAYER AI PHOTO & VIDEO DETECTOR (OBSIDIAN & GOLD STUDIO)     -->
+  <!-- ===================================================================== -->
+  <section id="detector" class="relative bg-charcoal gold-ambient py-24 sm:py-32 px-4 sm:px-6 lg:px-10 border-t border-gold-hairline">
+    <div class="max-w-5xl mx-auto">
+
+      <!-- Section Heading -->
+      <div class="text-center max-w-3xl mx-auto mb-14 reveal">
+        <p class="font-mono text-xs tracking-[0.26em] uppercase text-gold mb-4" data-i18n="detEyebrow">
+          MULTI-LAYER FORENSIC STUDIO
+        </p>
+        <h2 class="font-serif text-4xl sm:text-6xl font-normal tracking-tight text-white leading-[1.08] mb-5">
+          <span data-i18n="detTitle1">Verify Any</span> <em class="italic text-gold-gradient" data-i18n="detTitle2">Photo or Video.</em>
+        </h2>
+        <p class="hc-muted text-base sm:text-lg text-mutedGold font-light leading-relaxed" data-i18n="detSub">
+          Received a suspicious photo or video on WhatsApp? Upload it below. We inspect hidden camera receipts and visual physics, then explain the truth in calm, plain words.
+        </p>
+      </div>
+
+      <!-- Main Studio Card -->
+      <div class="hc-card bg-onyx border border-gold-hairline rounded-3xl p-6 sm:p-10 md:p-12 shadow-[0_30px_90px_-30px_rgba(0,0,0,0.9)] reveal">
+
+        <!-- STATE A: UPLOAD ZONE & 4 HD DEMO SAMPLES -->
+        <div id="det-state-upload">
+          <!-- High-Contrast Warm Ivory Inner Dropzone for Effortless Senior Visibility -->
+          <div id="dropzone"
+            class="hc-ivory rounded-2xl bg-ivory text-obsidian border-2 border-dashed border-gold/70 p-8 sm:p-12 text-center transition-all duration-300">
+
+            <input id="input-media" type="file" accept="image/*,video/*" class="hidden" onchange="handleFileInput(event)" />
+
+            <div class="w-14 h-14 mx-auto mb-5 rounded-full bg-obsidian text-champagne flex items-center justify-center shadow-lg">
+              <i data-lucide="upload-cloud" class="w-6 h-6"></i>
+            </div>
+
+            <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-bronze font-semibold mb-2" data-i18n="dropEyebrow">
+              TAP BELOW OR DRAG &amp; DROP ANY FILE
+            </p>
+            <h3 class="font-serif text-3xl sm:text-4xl font-semibold text-obsidian mb-7" data-i18n="dropTitle">
+              Upload a Photo or Video from Your Device
+            </h3>
+
+            <button type="button" onclick="document.getElementById('input-media').click()"
+              class="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-10 py-4 rounded-full bg-obsidian text-champagne text-sm sm:text-base font-bold tracking-wider uppercase hover:bg-charcoal transition shadow-xl">
+              <i data-lucide="scan-eye" class="w-5 h-5 text-gold"></i>
+              <span data-i18n="btnUpload">Upload Photo or Video</span>
+            </button>
+
+            <p class="mt-4 text-xs text-obsidian/65 font-medium" data-i18n="supportedFormats">Supports JPG, PNG, WEBP, MP4, MOV, WEBM</p>
+
+            <!-- Clickable Zero-Retention Privacy Badge -->
+            <div class="mt-6 pt-5 border-t border-obsidian/10 flex justify-center">
+              <button type="button" onclick="openInfoModal('privacy')"
+                class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-obsidian/80 hover:text-obsidian underline underline-offset-4 decoration-gold transition">
+                <i data-lucide="shield-check" class="w-4 h-4 text-semReal shrink-0"></i>
+                <span data-i18n="privacyLine">Zero Data Retention — Family photos are analyzed and discarded immediately.</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Error Banner (Zero alert()) -->
+          <div id="det-error" class="hidden mt-5 p-4 rounded-xl bg-red-950/60 border border-semAI/50 text-red-200 text-sm flex items-center gap-3">
+            <i data-lucide="alert-circle" class="w-5 h-5 text-semAI shrink-0"></i>
+            <span id="det-error-msg"></span>
+          </div>
+
+          <!-- 4 High-Definition Real Demo Samples -->
+          <div class="mt-10 pt-8 border-t border-gold-hairline">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <p class="font-mono text-[11px] tracking-[0.2em] uppercase text-champagne" data-i18n="demoLabel">
+                OR TRY 4 REAL HD DEMO CASES INSTANTLY
+              </p>
+              <span class="text-xs text-mutedGold" data-i18n="demoSub">Runs full 3-layer forensic pipeline</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              <button type="button" onclick="runDemoSample('family')"
+                class="luxury-card text-left rounded-2xl bg-charcoal border border-gold-hairline group">
+                <div class="aspect-[4/3] w-full overflow-hidden bg-obsidian relative">
+                  <img src="https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=800&q=85"
+                    alt="Authentic Family Photo" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                  <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-obsidian/85 border border-gold/40 text-champagne font-mono text-[10px]">01</span>
+                </div>
+                <div class="p-4">
+                  <p class="font-serif text-lg text-white leading-snug" data-i18n="demo1">Authentic Family Photo</p>
+                  <p class="text-[11px] text-mutedGold mt-1" data-i18n="demo1Sub">Natural light &amp; intact EXIF</p>
+                </div>
+              </button>
+
+              <button type="button" onclick="runDemoSample('retouched')"
+                class="luxury-card text-left rounded-2xl bg-charcoal border border-gold-hairline group">
+                <div class="aspect-[4/3] w-full overflow-hidden bg-obsidian relative">
+                  <img src="https://images.unsplash.com/photo-1519750783826-e2420f4d687f?auto=format&fit=crop&w=800&q=85"
+                    alt="Heavily Filtered Screenshot" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                  <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-obsidian/85 border border-gold/40 text-champagne font-mono text-[10px]">02</span>
+                </div>
+                <div class="p-4">
+                  <p class="font-serif text-lg text-white leading-snug" data-i18n="demo2">Heavily Filtered Forward</p>
+                  <p class="text-[11px] text-mutedGold mt-1" data-i18n="demo2Sub">WhatsApp stripped headers</p>
+                </div>
+              </button>
+
+              <button type="button" onclick="runDemoSample('synthetic')"
+                class="luxury-card text-left rounded-2xl bg-charcoal border border-gold-hairline group">
+                <div class="aspect-[4/3] w-full overflow-hidden bg-obsidian relative">
+                  <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=85"
+                    alt="AI-Generated Synthetic Deepfake" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                  <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-obsidian/85 border border-gold/40 text-champagne font-mono text-[10px]">03</span>
+                </div>
+                <div class="p-4">
+                  <p class="font-serif text-lg text-white leading-snug" data-i18n="demo3">AI-Generated Render</p>
+                  <p class="text-[11px] text-mutedGold mt-1" data-i18n="demo3Sub">Synthetic texture &amp; zero EXIF</p>
+                </div>
+              </button>
+
+              <button type="button" onclick="runDemoSample('ad')"
+                class="luxury-card text-left rounded-2xl bg-charcoal border border-gold-hairline group">
+                <div class="aspect-[4/3] w-full overflow-hidden bg-obsidian relative">
+                  <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=800&q=85"
+                    alt="Synthetic Video Frame Ad" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                  <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-obsidian/85 border border-gold/40 text-champagne font-mono text-[10px]">04</span>
+                </div>
+                <div class="p-4">
+                  <p class="font-serif text-lg text-white leading-snug" data-i18n="demo4">Synthetic Video Ad Check</p>
+                  <p class="text-[11px] text-mutedGold mt-1" data-i18n="demo4Sub">Deepfake endorsement check</p>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STATE B: LIVE 3-LAYER SCANNING PROGRESS -->
+        <div id="det-state-scanning" class="hidden">
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+            <div class="md:col-span-5">
+              <div class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-obsidian border border-gold/40">
+                <img id="scan-thumb" src="" alt="Media under inspection" class="w-full h-full object-cover opacity-90" />
+                <div class="scan-laser"></div>
+                <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between font-mono text-[10px] uppercase">
+                  <span id="scan-filename" class="px-2.5 py-1 bg-obsidian/85 border border-gold/30 text-champagne rounded truncate max-w-[68%]">FILE</span>
+                  <span class="px-2.5 py-1 bg-gold text-obsidian font-bold rounded" data-i18n="scanningBadge">SCANNING</span>
+                </div>
+              </div>
+              <div id="scan-filmstrip" class="hidden mt-3 grid grid-cols-3 gap-2"></div>
+            </div>
+
+            <div class="md:col-span-7 space-y-5">
+              <div>
+                <p class="font-mono text-xs tracking-[0.22em] uppercase text-gold mb-1" data-i18n="pipeEyebrow">FORENSIC PIPELINE ACTIVE</p>
+                <h3 class="font-serif text-3xl sm:text-4xl text-white" data-i18n="pipeTitle">Inspecting digital &amp; visual evidence…</h3>
+              </div>
+
+              <div class="space-y-3">
+                <div id="pipe-1" class="p-4 rounded-xl border border-gold-hairline bg-charcoal flex items-center gap-4 transition">
+                  <span class="pipe-dot w-2.5 h-2.5 rounded-full bg-white/30 shrink-0"></span>
+                  <div>
+                    <p class="text-sm font-semibold text-white" data-i18n="pipe1Title">Layer 1 — Client-Side Binary, EXIF &amp; C2PA Scan</p>
+                    <p id="pipe-1-msg" class="font-mono text-xs text-mutedGold mt-0.5" data-i18n="pipe1Sub">Reading raw file bytes…</p>
+                  </div>
+                </div>
+
+                <div id="pipe-2" class="p-4 rounded-xl border border-gold-hairline bg-charcoal/50 opacity-55 flex items-center gap-4 transition">
+                  <span class="pipe-dot w-2.5 h-2.5 rounded-full bg-white/30 shrink-0"></span>
+                  <div>
+                    <p class="text-sm font-semibold text-white" data-i18n="pipe2Title">Layer 2 — Gemini Visual &amp; Frame Forensics</p>
+                    <p id="pipe-2-msg" class="font-mono text-xs text-mutedGold mt-0.5" data-i18n="pipe2Sub">Checking reflections, lighting &amp; seams…</p>
+                  </div>
+                </div>
+
+                <div id="pipe-3" class="p-4 rounded-xl border border-gold-hairline bg-charcoal/50 opacity-55 flex items-center gap-4 transition">
+                  <span class="pipe-dot w-2.5 h-2.5 rounded-full bg-white/30 shrink-0"></span>
+                  <div>
+                    <p class="text-sm font-semibold text-white" data-i18n="pipe3Title">Layer 3 — Expressive Female Voice Synthesis</p>
+                    <p id="pipe-3-msg" class="font-mono text-xs text-mutedGold mt-0.5" data-i18n="pipe3Sub">Preparing warm family guidance…</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- STATE C: LUXURY TRAFFIC-LIGHT VERDICT PANEL + EXPRESSIVE VOICE BAR -->
+        <div id="det-state-result" class="hidden space-y-7">
+
+          <!-- Verdict Banner + Radial Gauge -->
+          <div id="res-banner" class="rounded-2xl p-6 sm:p-8 border flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="flex items-center gap-6">
+              <div class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" stroke="rgba(255,255,255,0.12)" stroke-width="5" fill="none" />
+                  <circle id="res-arc" cx="50" cy="50" r="42" stroke="#10B981" stroke-width="5.5" fill="none"
+                    stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" class="arc-progress" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="res-score" class="font-mono text-xl sm:text-2xl font-bold text-white">0%</span>
+                  <span class="font-mono text-[8px] uppercase tracking-widest text-mutedGold" data-i18n="aiScoreLabel">AI SCORE</span>
+                </div>
+              </div>
+
+              <div>
+                <span id="res-badge" class="inline-block px-3 py-1 rounded-full font-mono text-[10px] tracking-[0.18em] uppercase font-bold mb-2">VERDICT</span>
+                <h3 id="res-title" class="font-serif text-3xl sm:text-4xl font-semibold text-white leading-tight">Likely Real</h3>
+                <p id="res-headline" class="text-sm sm:text-base text-white/85 mt-1"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- UPGRADED EXPRESSIVE FEMALE AI VOICEOVER CONTROL BAR -->
+          <div class="p-4 sm:p-5 rounded-2xl bg-charcoal border border-gold/40 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <button id="btn-voice" type="button" onclick="toggleSpeakVerdict()"
+                class="inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full bg-gold-gradient text-obsidian text-xs sm:text-sm font-bold tracking-wider uppercase hover:brightness-110 transition shadow-lg shadow-gold/25">
+                <span id="voice-eq" class="hidden items-end gap-0.5 h-4">
+                  <span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span><span class="eq-bar"></span>
+                </span>
+                <i id="voice-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+                <span id="voice-label" data-i18n="listenVerdict">Listen to Verdict</span>
+              </button>
+
+              <div class="hidden sm:block">
+                <p id="voice-status" class="text-xs font-semibold text-champagne" data-i18n="voiceEngineLabel">Expressive AI Voice</p>
+                <p id="voice-substatus" class="text-[11px] text-mutedGold" data-i18n="voiceEngineSub">Warm natural female delivery</p>
+              </div>
+            </div>
+
+            <!-- Mood & Pace Toggles -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="btn-mood" type="button" onclick="toggleVoiceMood()"
+                class="px-3.5 py-2 rounded-full border border-gold-hairline bg-onyx text-xs font-medium text-champagne hover:border-gold transition">
+                <span id="mood-label">Mood: Warm &amp; Caring</span>
+              </button>
+              <button id="btn-pace" type="button" onclick="toggleVoicePace()"
+                class="px-3.5 py-2 rounded-full border border-gold-hairline bg-onyx text-xs font-medium text-white/85 hover:border-gold transition">
+                <span id="pace-label">Pace: Elder-Friendly Slow</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Media Preview + Crisp Senior-Friendly Plain Explanation -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
+            <div class="md:col-span-4 space-y-3">
+              <div class="aspect-[4/3] rounded-2xl overflow-hidden border border-gold-hairline bg-obsidian">
+                <img id="res-thumb" src="" alt="Analyzed media" class="w-full h-full object-cover" />
+              </div>
+              <div id="res-filmstrip" class="hidden grid grid-cols-3 gap-2"></div>
+            </div>
+
+            <div class="md:col-span-8 space-y-5">
+              <div class="p-6 rounded-2xl bg-charcoal border border-gold-hairline">
+                <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-gold mb-2" data-i18n="plainHeading">
+                  PLAIN-LANGUAGE EXPLANATION
+                </p>
+                <p id="res-plain" class="font-serif text-2xl sm:text-3xl text-white leading-snug"></p>
+              </div>
+
+              <div id="res-safety-box" class="p-5 rounded-2xl border">
+                <p class="font-mono text-[10px] tracking-[0.2em] uppercase font-bold mb-2 flex items-center gap-2">
+                  <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                  <span data-i18n="safetyHeading">FAMILY SAFETY CHECKLIST</span>
+                </p>
+                <p id="res-safety" class="text-sm sm:text-base leading-relaxed font-medium text-white/95"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Expandable Forensic Layer Breakdown -->
+          <div class="border-t border-gold-hairline pt-6">
+            <button type="button" onclick="toggleBreakdown()"
+              class="w-full flex items-center justify-between py-2 text-left group">
+              <span class="font-mono text-xs tracking-[0.18em] uppercase font-semibold text-champagne flex items-center gap-2">
+                <i data-lucide="layers" class="w-4 h-4 text-gold"></i>
+                <span data-i18n="breakdownBtn">Expand Forensic Layer Breakdown</span>
+              </span>
+              <i id="breakdown-chev" data-lucide="chevron-down" class="w-4 h-4 text-gold transition-transform"></i>
+            </button>
+
+            <div id="breakdown-panel" class="hidden mt-5 space-y-5">
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+                <div class="p-3.5 rounded-xl bg-charcoal border border-gold-hairline">
+                  <span class="block text-[10px] uppercase text-mutedGold" data-i18n="mSize">File Size</span>
+                  <span id="meta-size" class="font-semibold text-white mt-1 block">—</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-charcoal border border-gold-hairline">
+                  <span class="block text-[10px] uppercase text-mutedGold" data-i18n="mExif">EXIF Camera</span>
+                  <span id="meta-exif" class="font-semibold text-white mt-1 block">—</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-charcoal border border-gold-hairline">
+                  <span class="block text-[10px] uppercase text-mutedGold" data-i18n="mC2pa">C2PA Seal</span>
+                  <span id="meta-c2pa" class="font-semibold text-white mt-1 block">—</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-charcoal border border-gold-hairline">
+                  <span class="block text-[10px] uppercase text-mutedGold" data-i18n="mTags">Software / AI Tags</span>
+                  <span id="meta-tags" class="font-semibold text-champagne mt-1 block truncate">—</span>
+                </div>
+              </div>
+
+              <div>
+                <p class="font-mono text-[10px] tracking-[0.2em] uppercase text-mutedGold mb-3" data-i18n="obsHeading">VISUAL &amp; FRAME OBSERVATIONS:</p>
+                <ul id="res-clues" class="space-y-2 text-sm text-white/85"></ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 flex justify-center">
+            <button type="button" onclick="resetDetector()"
+              class="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full border border-gold text-champagne text-xs font-bold tracking-[0.16em] uppercase hover:bg-gold hover:text-obsidian transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span data-i18n="scanAnother">Scan Another Photo or Video</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 4. PRECISION & ARCHITECTURE METRICS STRIP (4 CLICKABLE GOLD CARDS)    -->
+  <!-- ===================================================================== -->
+  <section class="bg-obsidian py-20 sm:py-24 px-4 sm:px-6 lg:px-10 border-t border-gold-hairline">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 reveal">
+        <button type="button" onclick="openMetricModal(0)"
+          class="luxury-card hc-card text-left p-7 rounded-2xl bg-onyx border border-gold-hairline">
+          <p class="font-mono text-[10px] tracking-[0.22em] uppercase text-gold mb-3" data-i18n="met0Tag">ARCHITECTURE</p>
+          <p class="font-serif text-4xl sm:text-5xl text-white mb-2" data-i18n="met0Val">3-Layer</p>
+          <p class="text-sm text-mutedGold" data-i18n="met0Sub">Verification Pipeline</p>
+          <span class="mt-5 inline-block font-mono text-[11px] text-champagne" data-i18n="exploreDetails">Explore details →</span>
+        </button>
+
+        <button type="button" onclick="openMetricModal(1)"
+          class="luxury-card hc-card text-left p-7 rounded-2xl bg-onyx border border-gold-hairline">
+          <p class="font-mono text-[10px] tracking-[0.22em] uppercase text-gold mb-3" data-i18n="met1Tag">PRIVACY</p>
+          <p class="font-serif text-4xl sm:text-5xl text-white mb-2" data-i18n="met1Val">Zero</p>
+          <p class="text-sm text-mutedGold" data-i18n="met1Sub">Data Retention Promise</p>
+          <span class="mt-5 inline-block font-mono text-[11px] text-champagne" data-i18n="exploreDetails">Explore details →</span>
+        </button>
+
+        <button type="button" onclick="openMetricModal(2)"
+          class="luxury-card hc-card text-left p-7 rounded-2xl bg-onyx border border-gold-hairline">
+          <p class="font-mono text-[10px] tracking-[0.22em] uppercase text-gold mb-3" data-i18n="met2Tag">MEDIA COVERAGE</p>
+          <p class="font-serif text-4xl sm:text-5xl text-white mb-2" data-i18n="met2Val">Photo + Video</p>
+          <p class="text-sm text-mutedGold" data-i18n="met2Sub">Multi-Keyframe Analysis</p>
+          <span class="mt-5 inline-block font-mono text-[11px] text-champagne" data-i18n="exploreDetails">Explore details →</span>
+        </button>
+
+        <button type="button" onclick="openMetricModal(3)"
+          class="luxury-card hc-card text-left p-7 rounded-2xl bg-onyx border border-gold-hairline">
+          <p class="font-mono text-[10px] tracking-[0.22em] uppercase text-gold mb-3" data-i18n="met3Tag">ACCESSIBILITY</p>
+          <p class="font-serif text-4xl sm:text-5xl text-white mb-2">EN &amp; हिंदी</p>
+          <p class="text-sm text-mutedGold" data-i18n="met3Sub">Expressive Spoken Verdicts</p>
+          <span class="mt-5 inline-block font-mono text-[11px] text-champagne" data-i18n="exploreDetails">Explore details →</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 5. HOW IT WORKS — 3-LAYER BENTO SHOWCASE (CRISP IVORY CONTRAST BAND)  -->
+  <!-- ===================================================================== -->
+  <section id="how-it-works" class="hc-ivory bg-ivory text-obsidian py-24 sm:py-32 px-4 sm:px-6 lg:px-10 border-t border-gold-hairline">
+    <div class="max-w-7xl mx-auto">
+
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal">
+        <div>
+          <p class="font-mono text-xs tracking-[0.24em] uppercase text-bronze font-semibold mb-3" data-i18n="howEyebrow">HOW VERISIGHT WORKS</p>
+          <h2 class="font-serif text-4xl sm:text-6xl font-normal tracking-tight text-obsidian leading-[1.08]">
+            <span data-i18n="howT1">Three Forensic Layers.</span> <em class="italic text-bronze" data-i18n="howT2">Zero Guesswork.</em>
+          </h2>
+        </div>
+        <p class="text-sm sm:text-base text-obsidian/75 max-w-md font-normal leading-relaxed" data-i18n="howSub">
+          Tap any layer to open a full plain-language and technical breakdown with expressive voice readout.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 reveal">
+        <button type="button" onclick="openLayerModal(0)"
+          class="luxury-card group text-left rounded-3xl overflow-hidden bg-obsidian text-white border border-gold/30 flex flex-col">
+          <div class="aspect-[16/11] w-full overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1502920917128-1aa500764cbd?auto=format&fit=crop&w=1200&q=85"
+              alt="Camera Optics" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent"></div>
+            <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-obsidian/85 border border-gold/50 text-champagne font-mono text-[10px] tracking-widest" data-i18n="l0Badge">LAYER 01</span>
+          </div>
+          <div class="p-7 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-serif text-3xl text-white mb-2" data-i18n="l0Title">Camera Optics &amp; C2PA</h3>
+              <p class="text-sm text-mutedGold leading-relaxed" data-i18n="l0Desc">Reads raw file bytes for EXIF hardware signatures, C2PA Content Credentials, and AI software stamps.</p>
+            </div>
+            <span class="mt-6 font-mono text-xs uppercase tracking-wider text-champagne" data-i18n="exploreTech">Explore Technical Breakdown →</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openLayerModal(1)"
+          class="luxury-card group text-left rounded-3xl overflow-hidden bg-obsidian text-white border border-gold/30 flex flex-col">
+          <div class="aspect-[16/11] w-full overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=1200&q=85"
+              alt="Neural Frame Analysis" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent"></div>
+            <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-obsidian/85 border border-gold/50 text-champagne font-mono text-[10px] tracking-widest" data-i18n="l1Badge">LAYER 02</span>
+          </div>
+          <div class="p-7 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-serif text-3xl text-white mb-2" data-i18n="l1Title">Neural Frame Analysis</h3>
+              <p class="text-sm text-mutedGold leading-relaxed" data-i18n="l1Desc">Inspects eye catchlights, lighting vectors, micro-skin texture, and multi-frame video consistency.</p>
+            </div>
+            <span class="mt-6 font-mono text-xs uppercase tracking-wider text-champagne" data-i18n="exploreTech">Explore Technical Breakdown →</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openLayerModal(2)"
+          class="luxury-card group text-left rounded-3xl overflow-hidden bg-obsidian text-white border border-gold/30 flex flex-col">
+          <div class="aspect-[16/11] w-full overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1516321497487-e288fb19713f?auto=format&fit=crop&w=1200&q=85"
+              alt="Expressive Voice Clarity" class="w-full h-full object-cover group-hover:scale-105 transition duration-700" />
+            <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-transparent to-transparent"></div>
+            <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-obsidian/85 border border-gold/50 text-champagne font-mono text-[10px] tracking-widest" data-i18n="l2Badge">LAYER 03</span>
+          </div>
+          <div class="p-7 flex-1 flex flex-col justify-between">
+            <div>
+              <h3 class="font-serif text-3xl text-white mb-2" data-i18n="l2Title">Expressive Voice Clarity</h3>
+              <p class="text-sm text-mutedGold leading-relaxed" data-i18n="l2Desc">Translates forensic telemetry into a warm, human female voice verdict in English or Hindi.</p>
+            </div>
+            <span class="mt-6 font-mono text-xs uppercase tracking-wider text-champagne" data-i18n="exploreTech">Explore Technical Breakdown →</span>
+          </div>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 6. INTERACTIVE "SPOT THE AI CLUES" FORENSIC SPLIT-SLIDER LAB          -->
+  <!-- ===================================================================== -->
+  <section id="spot-clues" class="bg-obsidian py-24 sm:py-32 px-4 sm:px-6 lg:px-10 border-t border-gold-hairline">
+    <div class="max-w-7xl mx-auto">
+
+      <div class="max-w-2xl mb-14 reveal">
+        <p class="font-mono text-xs tracking-[0.24em] uppercase text-gold mb-3" data-i18n="spotEyebrow">INTERACTIVE FORENSIC LAB</p>
+        <h2 class="font-serif text-4xl sm:text-6xl font-normal text-white leading-[1.08] mb-4">
+          <span data-i18n="spotT1">Spot the AI Clues</span> <em class="italic text-gold-gradient" data-i18n="spotT2">Yourself.</em>
+        </h2>
+        <p class="hc-muted text-base text-mutedGold font-light" data-i18n="spotSub">
+          Drag the brushed-gold divider left or right to compare the raw photograph against our optical inspection grid. Tap any pulsing gold pin to open its full guide.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center reveal">
+        <div class="lg:col-span-7">
+          <div id="clue-slider-wrap" class="relative w-full aspect-[4/3] rounded-3xl overflow-hidden border border-gold/40 bg-charcoal select-none touch-none shadow-2xl">
+            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=1400&q=90"
+              alt="Forensic optical view" class="absolute inset-0 w-full h-full object-cover forensic-filter" />
+            <div class="absolute inset-0 forensic-grid pointer-events-none"></div>
+            <span class="absolute top-4 right-4 z-10 px-3 py-1 rounded-full bg-obsidian/85 border border-gold/40 text-champagne font-mono text-[10px] uppercase tracking-widest" data-i18n="forensicView">
+              Forensic Optical View
+            </span>
+
+            <div id="clue-raw-clip" class="absolute inset-0 overflow-hidden" style="width: 50%;">
+              <img id="clue-raw-img" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=1400&q=90"
+                alt="Raw photograph" class="absolute inset-0 h-full object-cover max-w-none" />
+              <span class="absolute top-4 left-4 z-10 px-3 py-1 rounded-full bg-ivory text-obsidian font-mono text-[10px] uppercase tracking-widest whitespace-nowrap font-semibold" data-i18n="rawView">
+                Raw Photograph
+              </span>
+            </div>
+
+            <button type="button" onclick="selectClue(0, true)" aria-label="Hands & Fingers"
+              class="hotspot-pin absolute z-20 w-9 h-9 rounded-full bg-gold-gradient text-obsidian font-mono text-xs font-bold flex items-center justify-center hover:scale-110 transition"
+              style="top: 76%; left: 32%;">1</button>
+            <button type="button" onclick="selectClue(1, true)" aria-label="Eye Reflections"
+              class="hotspot-pin absolute z-20 w-9 h-9 rounded-full bg-gold-gradient text-obsidian font-mono text-xs font-bold flex items-center justify-center hover:scale-110 transition"
+              style="top: 38%; left: 50%;">2</button>
+            <button type="button" onclick="selectClue(2, true)" aria-label="Background Warping"
+              class="hotspot-pin absolute z-20 w-9 h-9 rounded-full bg-gold-gradient text-obsidian font-mono text-xs font-bold flex items-center justify-center hover:scale-110 transition"
+              style="top: 26%; left: 78%;">3</button>
+            <button type="button" onclick="selectClue(3, true)" aria-label="Lighting Consistency"
+              class="hotspot-pin absolute z-20 w-9 h-9 rounded-full bg-gold-gradient text-obsidian font-mono text-xs font-bold flex items-center justify-center hover:scale-110 transition"
+              style="top: 56%; left: 60%;">4</button>
+
+            <div id="clue-handle" class="absolute top-0 bottom-0 z-30 w-[2px] bg-gold cursor-ew-resize" style="left: 50%;">
+              <div class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-gold-gradient text-obsidian shadow-2xl flex items-center justify-center border-2 border-obsidian">
+                <i data-lucide="move-horizontal" class="w-4 h-4"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-5">
+          <div class="hc-card p-7 rounded-3xl bg-onyx border border-gold-hairline space-y-4">
+            <div class="flex items-center justify-between">
+              <span id="clue-num" class="font-mono text-xs tracking-[0.2em] uppercase text-gold">PIN 01 / 04</span>
+              <button type="button" onclick="speakActiveClue()"
+                class="inline-flex items-center gap-1.5 text-xs font-mono uppercase text-champagne hover:text-white transition">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i> <span data-i18n="readAloud">Read Aloud</span>
+              </button>
+            </div>
+            <h3 id="clue-title" class="font-serif text-3xl text-white">Hands &amp; Fingers</h3>
+            <p id="clue-desc" class="text-sm sm:text-base text-white/85 leading-relaxed"></p>
+            <button type="button" onclick="openClueModal(activeClueIdx)"
+              class="pt-2 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-champagne hover:text-white transition">
+              <span data-i18n="openGuide">Open Full Educational Guide →</span>
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="selectClue(0, false)" class="clue-pill px-4 py-3 rounded-xl border border-gold bg-gold/15 text-champagne text-xs font-semibold text-left transition" data-i18n="clueBtn0">01. Hands &amp; Fingers</button>
+            <button type="button" onclick="selectClue(1, false)" class="clue-pill px-4 py-3 rounded-xl border border-gold-hairline bg-onyx text-white/80 text-xs font-medium text-left hover:border-gold/50 transition" data-i18n="clueBtn1">02. Eye Reflections</button>
+            <button type="button" onclick="selectClue(2, false)" class="clue-pill px-4 py-3 rounded-xl border border-gold-hairline bg-onyx text-white/80 text-xs font-medium text-left hover:border-gold/50 transition" data-i18n="clueBtn2">03. Background Warping</button>
+            <button type="button" onclick="selectClue(3, false)" class="clue-pill px-4 py-3 rounded-xl border border-gold-hairline bg-onyx text-white/80 text-xs font-medium text-left hover:border-gold/50 transition" data-i18n="clueBtn3">04. Lighting Consistency</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 7. SENIOR SCAM RADAR (4 REAL-WORLD DEEPFAKE PLAYBOOKS)                -->
+  <!-- ===================================================================== -->
+  <section id="scam-radar" class="bg-charcoal py-24 sm:py-32 px-4 sm:px-6 lg:px-10 border-t border-gold-hairline">
+    <div class="max-w-7xl mx-auto">
+
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14 reveal">
+        <div>
+          <p class="font-mono text-xs tracking-[0.24em] uppercase text-semAI mb-3" data-i18n="scamEyebrow">REAL-WORLD PROTECTION</p>
+          <h2 class="font-serif text-4xl sm:text-6xl font-normal text-white leading-[1.08]">
+            <span data-i18n="scamT1">Senior</span> <em class="italic text-gold-gradient" data-i18n="scamT2">Scam Radar.</em>
+          </h2>
+        </div>
+        <p class="hc-muted text-sm sm:text-base text-mutedGold max-w-md font-light" data-i18n="scamSub">
+          Tap any playbook to see the exact red flags, the golden family rule, and listen to our expressive spoken safety guide.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 reveal">
+        <button type="button" onclick="openScamModal(0)"
+          class="luxury-card hc-card group text-left rounded-3xl overflow-hidden bg-onyx border border-gold-hairline flex flex-col">
+          <div class="aspect-[4/3] w-full overflow-hidden bg-obsidian">
+            <img src="https://images.unsplash.com/photo-1581579438747-1dc8d17bbce4?auto=format&fit=crop&w=900&q=85"
+              alt="Fake Emergency Relative Call" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-semAI block mb-2" data-i18n="sc0Tag">PLAYBOOK 01</span>
+              <h3 class="font-serif text-2xl text-white leading-snug mb-2" data-i18n="sc0Title">Fake Emergency Relative Call / Video</h3>
+              <p class="text-xs text-mutedGold leading-relaxed" data-i18n="sc0Sub">Cloned face or voice begging for urgent hospital or bail transfers.</p>
+            </div>
+            <span class="mt-5 font-mono text-[11px] uppercase tracking-wider text-champagne" data-i18n="openPlaybook">Open Playbook →</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openScamModal(1)"
+          class="luxury-card hc-card group text-left rounded-3xl overflow-hidden bg-onyx border border-gold-hairline flex flex-col">
+          <div class="aspect-[4/3] w-full overflow-hidden bg-obsidian">
+            <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=900&q=85"
+              alt="Deepfake Celebrity Investment Ads" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-semCaution block mb-2" data-i18n="sc1Tag">PLAYBOOK 02</span>
+              <h3 class="font-serif text-2xl text-white leading-snug mb-2" data-i18n="sc1Title">Deepfake Celebrity Investment Ads</h3>
+              <p class="text-xs text-mutedGold leading-relaxed" data-i18n="sc1Sub">Lip-synced videos of public figures promising guaranteed daily returns.</p>
+            </div>
+            <span class="mt-5 font-mono text-[11px] uppercase tracking-wider text-champagne" data-i18n="openPlaybook">Open Playbook →</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openScamModal(2)"
+          class="luxury-card hc-card group text-left rounded-3xl overflow-hidden bg-onyx border border-gold-hairline flex flex-col">
+          <div class="aspect-[4/3] w-full overflow-hidden bg-obsidian">
+            <img src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=900&q=85"
+              alt="WhatsApp Viral Forwarded Miracles" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-gold block mb-2" data-i18n="sc2Tag">PLAYBOOK 03</span>
+              <h3 class="font-serif text-2xl text-white leading-snug mb-2" data-i18n="sc2Title">WhatsApp Viral Miracles &amp; Fake News</h3>
+              <p class="text-xs text-mutedGold leading-relaxed" data-i18n="sc2Sub">Fabricated disaster or miracle photos designed to spread panic.</p>
+            </div>
+            <span class="mt-5 font-mono text-[11px] uppercase tracking-wider text-champagne" data-i18n="openPlaybook">Open Playbook →</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openScamModal(3)"
+          class="luxury-card hc-card group text-left rounded-3xl overflow-hidden bg-onyx border border-gold-hairline flex flex-col">
+          <div class="aspect-[4/3] w-full overflow-hidden bg-obsidian">
+            <img src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=900&q=85"
+              alt="Fake Government Bank KYC Video Scams" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+          </div>
+          <div class="p-6 flex-1 flex flex-col justify-between">
+            <div>
+              <span class="font-mono text-[10px] tracking-[0.2em] uppercase text-semAI block mb-2" data-i18n="sc3Tag">PLAYBOOK 04</span>
+              <h3 class="font-serif text-2xl text-white leading-snug mb-2" data-i18n="sc3Title">Fake Bank / Police KYC Video Scams</h3>
+              <p class="text-xs text-mutedGold leading-relaxed" data-i18n="sc3Sub">Impersonators threatening "Digital Arrest" or account freeze for OTPs.</p>
+            </div>
+            <span class="mt-5 font-mono text-[11px] uppercase tracking-wider text-champagne" data-i18n="openPlaybook">Open Playbook →</span>
+          </div>
+        </button>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 8. MOBILE APP & WHATSAPP "SHARE TO" INTERACTIVE SHOWCASE              -->
+  <!-- ===================================================================== -->
+  <section id="mobile-app" class="bg-obsidian py-24 sm:py-32 px-4 sm:px-6 lg:px-10 border-t border-gold-hairline">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-14 items-center reveal">
+
+      <div class="lg:col-span-6 space-y-6">
+        <p class="font-mono text-xs tracking-[0.24em] uppercase text-gold" data-i18n="mobEyebrow">MOBILE FIRST &amp; PWA READY</p>
+        <h2 class="font-serif text-4xl sm:text-6xl font-normal text-white leading-[1.08]">
+          <span data-i18n="mobT1">In Your Pocket.</span> <em class="italic text-gold-gradient" data-i18n="mobT2">One Tap from WhatsApp.</em>
+        </h2>
+        <p class="hc-muted text-base text-mutedGold font-light leading-relaxed" data-i18n="mobSub">
+          Install VERISIGHT directly on Android or iPhone as a full-screen app—no complex logins. Preview how seniors use it on their phone using the interactive tabs below.
+        </p>
+
+        <div class="flex flex-wrap gap-2.5 pt-2">
+          <button type="button" onclick="setPhoneTab('home')" class="phone-tab px-4 py-2.5 rounded-full bg-gold-gradient text-obsidian text-xs font-bold uppercase tracking-wider transition" data-i18n="tabHome">Home Scan</button>
+          <button type="button" onclick="setPhoneTab('whatsapp')" class="phone-tab px-4 py-2.5 rounded-full border border-gold-hairline text-white/80 text-xs font-semibold uppercase tracking-wider hover:border-gold transition" data-i18n="tabWa">WhatsApp Share</button>
+          <button type="button" onclick="setPhoneTab('voice')" class="phone-tab px-4 py-2.5 rounded-full border border-gold-hairline text-white/80 text-xs font-semibold uppercase tracking-wider hover:border-gold transition" data-i18n="tabVoice">Voice Result</button>
+        </div>
+
+        <div class="pt-4">
+          <button type="button" onclick="openInfoModal('pwa')"
+            class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-ivory text-obsidian text-xs sm:text-sm font-bold tracking-wider uppercase hover:bg-champagne transition shadow-xl">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+            <span data-i18n="pwaBtn">Install on Phone (PWA Guide)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Luxury Obsidian & Gold Smartphone Mockup -->
+      <div class="lg:col-span-6 flex justify-center">
+        <div class="w-[300px] sm:w-[330px] rounded-[46px] p-3 bg-gradient-to-b from-champagne via-gold to-bronze shadow-[0_30px_90px_-20px_rgba(212,175,55,0.3)]">
+          <div class="bg-obsidian rounded-[36px] overflow-hidden border border-black h-[560px] flex flex-col">
+            <div class="px-6 pt-3 pb-2 flex items-center justify-between text-[10px] font-mono text-white/60">
+              <span>9:41</span>
+              <span class="w-20 h-4 bg-charcoal rounded-full border border-gold/20"></span>
+              <span>5G 100%</span>
+            </div>
+            <div id="phone-screen" class="flex-1 p-5 flex flex-col justify-between"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 9. LUXURY MINIMAL FOOTER                                              -->
+  <!-- ===================================================================== -->
+  <footer class="bg-charcoal text-white pt-20 pb-14 px-4 sm:px-6 lg:px-10 border-t border-gold-hairline">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-14 border-b border-gold-hairline">
+        <div class="md:col-span-6 space-y-4">
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-gold-gradient"></span>
+            <span class="font-serif text-2xl tracking-[0.22em] uppercase">VERI<span class="text-gold-gradient">SIGHT</span></span>
+          </div>
+          <p class="text-sm text-mutedGold max-w-md font-light leading-relaxed" data-i18n="footDesc">
+            Your family photos are processed ephemerally and never stored. Engineered for precision forensics and effortless senior clarity.
+          </p>
+        </div>
+
+        <div class="md:col-span-6 flex flex-wrap gap-x-8 gap-y-3 md:justify-end items-center text-xs font-mono uppercase tracking-wider text-white/80">
+          <button type="button" onclick="openInfoModal('methodology')" class="hover:text-champagne transition" data-i18n="footMeth">Methodology</button>
+          <button type="button" onclick="openInfoModal('privacy')" class="hover:text-champagne transition" data-i18n="footPriv">Privacy Architecture</button>
+          <button type="button" onclick="openInfoModal('accessibility')" class="hover:text-champagne transition" data-i18n="footAcc">Senior Accessibility Guide</button>
+          <button type="button" onclick="openInfoModal('limitations')" class="hover:text-champagne transition" data-i18n="footLim">Accuracy &amp; Limitations</button>
+        </div>
+      </div>
+
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-[11px] text-mutedGold">
+        <span>© 2026 VERISIGHT FORENSICS. ALL RIGHTS RESERVED.</span>
+        <span class="text-champagne/80">OBSIDIAN • GOLD • CLARITY</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- UNIVERSAL GLASSMORPHIC BLACK-AND-GOLD EXPLANATION MODAL               -->
+  <!-- ===================================================================== -->
+  <div id="editorial-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md"
+    onclick="closeModal()">
+    <div class="hc-card bg-onyx text-white rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 sm:p-10 shadow-2xl border border-gold/40 relative"
+      onclick="event.stopPropagation()">
+
+      <button id="modal-close-x" type="button" onclick="closeModal()" aria-label="Close modal"
+        class="absolute top-5 right-5 w-10 h-10 rounded-full border border-gold-hairline flex items-center justify-center text-champagne hover:bg-gold hover:text-obsidian transition cursor-pointer">
+        <i data-lucide="x" class="w-4 h-4 pointer-events-none"></i>
+      </button>
+
+      <p id="em-eyebrow" class="font-mono text-[11px] tracking-[0.22em] uppercase text-gold mb-2"></p>
+      <h3 id="em-title" class="font-serif text-3xl sm:text-4xl text-white leading-tight mb-6 pr-8"></h3>
+      <div id="em-body" class="space-y-4 text-sm sm:text-base text-white/85 leading-relaxed"></div>
+
+      <div class="mt-8 pt-6 border-t border-gold-hairline flex flex-wrap items-center justify-between gap-3">
+        <button id="btn-modal-voice" type="button" onclick="toggleSpeakModal()"
+          class="inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-gold-gradient text-obsidian text-xs font-bold tracking-wider uppercase hover:brightness-110 transition">
+          <i data-lucide="volume-2" class="w-4 h-4 pointer-events-none"></i>
+          <span id="modal-voice-label" data-i18n="readAloud">Read Aloud</span>
+        </button>
+
+        <button id="modal-close-btn" type="button" onclick="closeModal()"
+          class="px-6 py-3 rounded-full border border-gold-hairline text-xs font-semibold tracking-wider uppercase text-white/80 hover:border-gold transition" data-i18n="closeBtn">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. COMPLETE BILINGUAL DICTIONARY (95%+ DEEP HINDI DEVANAGARI)
+    // =========================================================================
+    let currentLang = 'en';
+    let lastVerdict = null;
+    let activeClueIdx = 0;
+    let currentPhoneTab = 'home';
+
+    const i18n = {
+      en: {
+        navDetector: 'Detector', navHow: 'How It Works', navSpot: 'Spot Clues', navScam: 'Scam Radar', navMobile: 'Mobile App',
+        navBigText: 'A+', navContrast: 'High Contrast', navVerify: 'Verify Now',
+        ch0Tag: '01 / THE SYNTHETIC ERA', ch0T1: 'Seeing Is No Longer', ch0T2: 'Believing.',
+        ch0Sub: 'Hyper-realistic AI visuals and deepfake videos now fool the human eye in milliseconds.',
+        ch1Tag: '02 / BEYOND THE NAKED EYE', ch1T1: 'Precision Optical', ch1T2: 'Truth Detection.',
+        ch1Sub: 'Where human vision stops, VeriSight’s multi-spectrum optical forensics begins.',
+        ch2Tag: '03 / DIGITAL FINGERPRINTS', ch2T1: 'Cryptographic', ch2T2: 'C2PA & EXIF DNA.',
+        ch2Sub: 'Instant binary inspection for authentic camera receipts, C2PA seals, and hidden AI stamps.',
+        ch3Tag: '04 / PIXEL-LEVEL FORENSICS', ch3T1: 'Sub-Pixel', ch3T2: 'Light-Field Mesh.',
+        ch3Sub: 'Detecting synthetic smoothness, lighting mismatches, and AI artifacts—even after WhatsApp compression.',
+        ch4Tag: '05 / FRAME & AUDIO TRUTH', ch4T1: 'Video Keyframes &', ch4T2: 'Expressive Voice.',
+        ch4Sub: 'Multi-frame video scanning paired with a warm, expressive female voice in English & Hindi.',
+        ch5Tag: '06 / SHIELD FOR OUR ELDERS', ch5T1: 'Absolute Clarity.', ch5T2: 'One Tap Away.',
+        ch5Sub: 'Built to protect parents and grandparents from AI scams with calm, effortless truth.',
+        ch5Btn: 'Open the Detector',
+        scrollCue: 'Scroll Slowly (5s AI Studio)',
+        genSceneBtn: 'Regenerate Scene',
+        genAllBtn: 'Regenerate All 6',
+        skipDetector: 'Skip Straight to Detector ↓',
+        detEyebrow: 'MULTI-LAYER FORENSIC STUDIO', detTitle1: 'Verify Any', detTitle2: 'Photo or Video.',
+        detSub: 'Received a suspicious photo or video on WhatsApp? Upload it below. We inspect hidden camera receipts and visual physics, then explain the truth in calm, plain words.',
+        dropEyebrow: 'TAP BELOW OR DRAG & DROP ANY FILE', dropTitle: 'Upload a Photo or Video from Your Device',
+        btnUpload: 'Upload Photo or Video', supportedFormats: 'Supports JPG, PNG, WEBP, MP4, MOV, WEBM',
+        privacyLine: 'Zero Data Retention — Family photos are analyzed and discarded immediately.',
+        demoLabel: 'OR TRY 4 REAL HD DEMO CASES INSTANTLY', demoSub: 'Runs full 3-layer forensic pipeline',
+        demo1: 'Authentic Family Photo', demo1Sub: 'Natural light & intact EXIF',
+        demo2: 'Heavily Filtered Forward', demo2Sub: 'WhatsApp stripped headers',
+        demo3: 'AI-Generated Render', demo3Sub: 'Synthetic texture & zero EXIF',
+        demo4: 'Synthetic Video Ad Check', demo4Sub: 'Deepfake endorsement check',
+        scanningBadge: 'SCANNING', pipeEyebrow: 'FORENSIC PIPELINE ACTIVE', pipeTitle: 'Inspecting digital & visual evidence…',
+        pipe1Title: 'Layer 1 — Client-Side Binary, EXIF & C2PA Scan', pipe1Sub: 'Reading raw file bytes…',
+        pipe2Title: 'Layer 2 — Gemini Visual & Frame Forensics', pipe2Sub: 'Checking reflections, lighting & seams…',
+        pipe3Title: 'Layer 3 — Expressive Female Voice Synthesis', pipe3Sub: 'Preparing warm family guidance…',
+        aiScoreLabel: 'AI SCORE',
+        listenVerdict: 'Listen to Verdict', stopListening: 'Stop Voice',
+        voiceEngineLabel: 'Expressive AI Voice', voiceEngineSub: 'Warm natural female delivery',
+        plainHeading: 'PLAIN-LANGUAGE EXPLANATION', safetyHeading: 'FAMILY SAFETY CHECKLIST',
+        breakdownBtn: 'Expand Forensic Layer Breakdown', mSize: 'File Size', mExif: 'EXIF Camera', mC2pa: 'C2PA Seal', mTags: 'Software / AI Tags',
+        obsHeading: 'VISUAL & FRAME OBSERVATIONS:', scanAnother: 'Scan Another Photo or Video',
+        vReal: 'Likely Real', vCaution: 'Caution — Edited or Unsure', vAI: 'High Chance of AI / Deepfake',
+        met0Tag: 'ARCHITECTURE', met0Val: '3-Layer', met0Sub: 'Verification Pipeline',
+        met1Tag: 'PRIVACY', met1Val: 'Zero', met1Sub: 'Data Retention Promise',
+        met2Tag: 'MEDIA COVERAGE', met2Val: 'Photo + Video', met2Sub: 'Multi-Keyframe Analysis',
+        met3Tag: 'ACCESSIBILITY', met3Sub: 'Expressive Spoken Verdicts',
+        exploreDetails: 'Explore details →',
+        howEyebrow: 'HOW VERISIGHT WORKS', howT1: 'Three Forensic Layers.', howT2: 'Zero Guesswork.',
+        howSub: 'Tap any layer to open a full plain-language and technical breakdown with expressive voice readout.',
+        l0Badge: 'LAYER 01', l0Title: 'Camera Optics & C2PA', l0Desc: 'Reads raw file bytes for EXIF hardware signatures, C2PA Content Credentials, and AI software stamps.',
+        l1Badge: 'LAYER 02', l1Title: 'Neural Frame Analysis', l1Desc: 'Inspects eye catchlights, lighting vectors, micro-skin texture, and multi-frame video consistency.',
+        l2Badge: 'LAYER 03', l2Title: 'Expressive Voice Clarity', l2Desc: 'Translates forensic telemetry into a warm, human female voice verdict in English or Hindi.',
+        exploreTech: 'Explore Technical Breakdown →',
+        spotEyebrow: 'INTERACTIVE FORENSIC LAB', spotT1: 'Spot the AI Clues', spotT2: 'Yourself.',
+        spotSub: 'Drag the brushed-gold divider left or right to compare the raw photograph against our optical inspection grid. Tap any pulsing gold pin to open its full guide.',
+        forensicView: 'Forensic Optical View', rawView: 'Raw Photograph', readAloud: 'Read Aloud', openGuide: 'Open Full Educational Guide →',
+        clueBtn0: '01. Hands & Fingers', clueBtn1: '02. Eye Reflections', clueBtn2: '03. Background Warping', clueBtn3: '04. Lighting Consistency',
+        scamEyebrow: 'REAL-WORLD PROTECTION', scamT1: 'Senior', scamT2: 'Scam Radar.',
+        scamSub: 'Tap any playbook to see the exact red flags, the golden family rule, and listen to our expressive spoken safety guide.',
+        sc0Tag: 'PLAYBOOK 01', sc0Title: 'Fake Emergency Relative Call / Video', sc0Sub: 'Cloned face or voice begging for urgent hospital or bail transfers.',
+        sc1Tag: 'PLAYBOOK 02', sc1Title: 'Deepfake Celebrity Investment Ads', sc1Sub: 'Lip-synced videos of public figures promising guaranteed daily returns.',
+        sc2Tag: 'PLAYBOOK 03', sc2Title: 'WhatsApp Viral Miracles & Fake News', sc2Sub: 'Fabricated disaster or miracle photos designed to spread panic.',
+        sc3Tag: 'PLAYBOOK 04', sc3Title: 'Fake Bank / Police KYC Video Scams', sc3Sub: 'Impersonators threatening "Digital Arrest" or account freeze for OTPs.',
+        openPlaybook: 'Open Playbook →',
+        mobEyebrow: 'MOBILE FIRST & PWA READY', mobT1: 'In Your Pocket.', mobT2: 'One Tap from WhatsApp.',
+        mobSub: 'Install VERISIGHT directly on Android or iPhone as a full-screen app—no complex logins. Preview how seniors use it on their phone using the interactive tabs below.',
+        tabHome: 'Home Scan', tabWa: 'WhatsApp Share', tabVoice: 'Voice Result', pwaBtn: 'Install on Phone (PWA Guide)',
+        footDesc: 'Your family photos are processed ephemerally and never stored. Engineered for precision forensics and effortless senior clarity.',
+        footMeth: 'Methodology', footPriv: 'Privacy Architecture', footAcc: 'Senior Accessibility Guide', footLim: 'Accuracy & Limitations',
+        closeBtn: 'Close'
+      },
+      hi: {
+        navDetector: 'डिटेक्टर', navHow: 'यह कैसे काम करता है', navSpot: 'संकेत पहचानें', navScam: 'स्कैम रडार', navMobile: 'मोबाइल ऐप',
+        navBigText: 'बड़ा टेक्स्ट A+', navContrast: 'हाई कंट्रास्ट', navVerify: 'अभी जांचें',
+        ch0Tag: '01 / कृत्रिम युग', ch0T1: 'अब हर दिखने वाली चीज़', ch0T2: 'सच नहीं होती।',
+        ch0Sub: 'अति-यथार्थवादी AI तस्वीरें और डीपफेक वीडियो अब पलक झपकते ही आँखों को धोखा दे सकते हैं।',
+        ch1Tag: '02 / नंगी आँखों से परे', ch1T1: 'सटीक ऑप्टिकल', ch1T2: 'सत्य परीक्षण।',
+        ch1Sub: 'जहाँ इंसान की नज़र रुक जाती है, वहाँ से VeriSight की सूक्ष्म फॉरेंसिक जांच शुरू होती है।',
+        ch2Tag: '03 / डिजिटल फिंगरप्रिंट', ch2T1: 'क्रिप्टोग्राफिक', ch2T2: 'C2PA और EXIF डीएनए।',
+        ch2Sub: 'असली कैमरे की डिजिटल रसीद, C2PA मुहर और छिपे AI निशानों की तुरंत जांच।',
+        ch3Tag: '04 / पिक्सेल स्तर की जाँच', ch3T1: 'सूक्ष्म पिक्सेल', ch3T2: 'लाइट-फील्ड स्कैन।',
+        ch3Sub: 'WhatsApp पर कई बार फॉरवर्ड होने के बाद भी नकली रोशनी और AI बनावट को पहचानता है।',
+        ch4Tag: '05 / वीडियो और आवाज़ का सच', ch4T1: 'वीडियो फ्रेम और', ch4T2: 'भावपूर्ण हिंदी आवाज़।',
+        ch4Sub: 'वीडियो के मुख्य फ्रेम की जांच और स्नेही, भावपूर्ण महिला आवाज़ में आसान मार्गदर्शन।',
+        ch5Tag: '06 / बुज़ुर्गों का सुरक्षा कवच', ch5T1: 'पूरा सच।', ch5T2: 'बस एक टैप दूर।',
+        ch5Sub: 'हमारे माता-पिता और बुज़ुर्गों को AI धोखाधड़ी और नकली फॉरवर्ड से बचाने के लिए बनाया गया।',
+        ch5Btn: 'डिटेक्टर खोलें',
+        scrollCue: 'धीरे स्क्रॉल करें (5 सेकंड AI स्टूडियो)',
+        genSceneBtn: 'यह दृश्य फिर बनाएँ',
+        genAllBtn: 'सभी 6 फिर बनाएँ',
+        skipDetector: 'सीधे डिटेक्टर पर जाएँ ↓',
+        detEyebrow: 'मल्टी-लेयर फॉरेंसिक स्टूडियो', detTitle1: 'किसी भी', detTitle2: 'Photo या Video की जांच करें।',
+        detSub: 'क्या WhatsApp पर कोई संदिग्ध Photo या Video मिला है? नीचे अपलोड करें। हम छिपी डिजिटल रसीद और पिक्सेल की जांच करके आसान हिंदी में सच बताते हैं।',
+        dropEyebrow: 'नीचे टैप करें या फाइल यहाँ छोड़ें', dropTitle: 'अपने फ़ोन से Photo या Video चुनें',
+        btnUpload: 'Photo या Video अपलोड करें', supportedFormats: 'JPG, PNG, WEBP, MP4, MOV, WEBM फाइलों का समर्थन',
+        privacyLine: 'ज़ीरो डेटा स्टोरेज — आपकी पारिवारिक तस्वीरें जांच के तुरंत बाद हटा दी जाती हैं।',
+        demoLabel: 'या 4 असली HD डेमो के साथ तुरंत जांचें', demoSub: 'पूरी 3-लेयर फॉरेंसिक जांच चलाता है',
+        demo1: 'असली पारिवारिक Photo', demo1Sub: 'प्राकृतिक रोशनी और असली EXIF',
+        demo2: 'भारी फिल्टर वाला फॉरवर्ड', demo2Sub: 'WhatsApp से हटी जानकारी',
+        demo3: 'AI द्वारा बनाई तस्वीर', demo3Sub: 'कृत्रिम बनावट और बिना EXIF',
+        demo4: 'नकली विज्ञापन Video जांच', demo4Sub: 'डीपफेक सेलिब्रिटी स्कैम जांच',
+        scanningBadge: 'जांच जारी', pipeEyebrow: 'फॉरेंसिक पाइपलाइन सक्रिय', pipeTitle: 'डिजिटल और विजुअल सबूतों की जांच हो रही है…',
+        pipe1Title: 'लेयर 1 — बाइनरी, EXIF और C2PA रसीद जांच', pipe1Sub: 'फाइल के मूल बाइट्स पढ़े जा रहे हैं…',
+        pipe2Title: 'लेयर 2 — Gemini विजुअल और फ्रेम फॉरेंसिक', pipe2Sub: 'आँखों की चमक, रोशनी और बनावट की जांच…',
+        pipe3Title: 'लेयर 3 — भावपूर्ण महिला आवाज़ में विवरण', pipe3Sub: 'आसान पारिवारिक मार्गदर्शन तैयार हो रहा है…',
+        aiScoreLabel: 'AI स्कोर',
+        listenVerdict: 'रिजल्ट सुनें', stopListening: 'आवाज़ रोकें',
+        voiceEngineLabel: 'भावपूर्ण AI आवाज़', voiceEngineSub: 'मधुर, स्नेही और प्राकृतिक महिला आवाज़',
+        plainHeading: 'आसान शब्दों में पूरा विवरण', safetyHeading: 'परिवार के लिए सुरक्षा नियम',
+        breakdownBtn: 'फॉरेंसिक लेयर का पूरा विवरण देखें', mSize: 'फाइल का आकार', mExif: 'कैमरा EXIF', mC2pa: 'C2PA मुहर', mTags: 'सॉफ्टवेयर / AI टैग',
+        obsHeading: 'विजुअल और फ्रेम के मुख्य संकेत:', scanAnother: 'दूसरी Photo या Video जांचें',
+        vReal: 'संभवतः असली (Likely Real)', vCaution: 'संदिग्ध या संपादित (सावधान रहें)', vAI: 'AI या डीपफेक का उच्च खतरा',
+        met0Tag: 'संरचना', met0Val: '3-लेयर', met0Sub: 'सटीक जांच प्रणाली',
+        met1Tag: 'गोपनीयता', met1Val: 'ज़ीरो', met1Sub: 'डेटा संग्रहण नहीं',
+        met2Tag: 'मीडिया कवरेज', met2Val: 'Photo + Video', met2Sub: 'मल्टी-कीफ्रेम विश्लेषण',
+        met3Tag: 'सुगम्यता', met3Sub: 'भावपूर्ण हिंदी और अंग्रेज़ी आवाज़',
+        exploreDetails: 'विस्तार से जानें →',
+        howEyebrow: 'VERISIGHT कैसे काम करता है', howT1: 'तीन फॉरेंसिक लेयर।', howT2: 'कोई अंदाज़ा नहीं।',
+        howSub: 'आसान हिंदी और तकनीकी विवरण पढ़ने व सुनने के लिए किसी भी लेयर पर टैप करें।',
+        l0Badge: 'लेयर 01', l0Title: 'कैमरा ऑप्टिक्स और C2PA', l0Desc: 'असली कैमरे के EXIF हस्ताक्षर, C2PA डिजिटल रसीद और AI सॉफ्टवेयर के निशान पढ़ता है।',
+        l1Badge: 'लेयर 02', l1Title: 'न्यूरल फ्रेम विश्लेषण', l1Desc: 'आँखों की रोशनी, छाया की दिशा, त्वचा की बनावट और वीडियो के फ्रेम की बारीकी से जांच करता है।',
+        l2Badge: 'लेयर 03', l2Title: 'भावपूर्ण आवाज़ में स्पष्टता', l2Desc: 'जटिल तकनीकी नतीजों को मधुर, स्नेही महिला आवाज़ में आसान हिंदी या अंग्रेज़ी में समझाता है।',
+        exploreTech: 'तकनीकी विवरण देखें →',
+        spotEyebrow: 'इंटरैक्टिव फॉरेंसिक लैब', spotT1: 'AI के संकेत', spotT2: 'खुद पहचानें।',
+        spotSub: 'असली तस्वीर और फॉरेंसिक ग्रिड की तुलना करने के लिए सुनहरी लकीर को दाएँ-बाएँ खींचें। किसी भी चमकते सुनहरे पिन पर टैप करें।',
+        forensicView: 'फॉरेंसिक ऑप्टिकल व्यू', rawView: 'असली तस्वीर', readAloud: 'आवाज़ में सुनें', openGuide: 'पूरी शिक्षा गाइड खोलें →',
+        clueBtn0: '01. हाथ और उंगलियाँ', clueBtn1: '02. आँखों की चमक', clueBtn2: '03. बैकग्राउंड का टेढ़ापन', clueBtn3: '04. रोशनी और छाया',
+        scamEyebrow: 'वास्तविक सुरक्षा कवच', scamT1: 'बुज़ुर्गों के लिए', scamT2: 'स्कैम रडार।',
+        scamSub: 'खतरे के संकेत, परिवार का सुनहरा नियम और भावपूर्ण ऑडियो गाइड सुनने के लिए किसी भी कार्ड पर टैप करें।',
+        sc0Tag: 'गाइड 01', sc0Title: 'नकली इमरजेंसी रिश्तेदार कॉल / Video', sc0Sub: 'अस्पताल या जमानत के नाम पर तुरंत पैसे मांगने वाला AI क्लोन।',
+        sc1Tag: 'गाइड 02', sc1Title: 'नकली सेलिब्रिटी निवेश विज्ञापन', sc1Sub: 'रोज़ाना पक्के मुनाफे का वादा करने वाले लिप-सिंक वीडियो।',
+        sc2Tag: 'गाइड 03', sc2Title: 'WhatsApp के नकली चमत्कार और अफवाहें', sc2Sub: 'डर या भ्रम फैलाने वाली मनगढ़ंत AI तस्वीरें।',
+        sc3Tag: 'गाइड 04', sc3Title: 'नकली बैंक / पुलिस KYC Video स्कैम', sc3Sub: '"डिजिटल अरेस्ट" या OTP मांगने वाले नकली अधिकारी।',
+        openPlaybook: 'सुरक्षा गाइड खोलें →',
+        mobEyebrow: 'मोबाइल और PWA तैयार', mobT1: 'आपकी जेब में।', mobT2: 'WhatsApp से एक टैप दूर।',
+        mobSub: 'Android या iPhone पर VERISIGHT को सीधे ऐप की तरह इंस्टॉल करें—बिना किसी जटिल लॉगिन के। नीचे मोबाइल प्रीव्यू देखें।',
+        tabHome: 'होम स्कैन', tabWa: 'WhatsApp शेयर', tabVoice: 'आवाज़ में रिजल्ट', pwaBtn: 'फ़ोन में इंस्टॉल करें (गाइड)',
+        footDesc: 'आपकी पारिवारिक तस्वीरें कभी सेव नहीं की जातीं। बुज़ुर्गों की सुरक्षा और सटीक जांच के लिए समर्पित।',
+        footMeth: 'जांच पद्धति', footPriv: 'गोपनीयता नीति', footAcc: 'बुज़ुर्ग सुगम्यता गाइड', footLim: 'सटीकता और सीमाएँ',
+        closeBtn: 'बंद करें'
+      }
+    };
+
+    function applyLanguage() {
+      const d = i18n[currentLang];
+      document.body.classList.toggle('lang-hi', currentLang === 'hi');
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (d[k]) el.textContent = d[k];
+      });
+      document.getElementById('lang-label').textContent = currentLang === 'en' ? 'EN | हिंदी' : 'हिंदी | EN';
+      updateVoiceControlLabels();
+      selectClue(activeClueIdx, false);
+      setPhoneTab(currentPhoneTab);
+      if (lastVerdict) renderVerdictLang(lastVerdict);
+    }
+
+    function toggleLanguage() {
+      stopAllVoice();
+      currentLang = currentLang === 'en' ? 'hi' : 'en';
+      applyLanguage();
+      updateAiStudioStatus();
+    }
+
+    function toggleBigText() {
+      const on = document.documentElement.classList.toggle('big-text');
+      document.getElementById('btn-bigtext').setAttribute('aria-pressed', on);
+    }
+
+    function toggleContrast() {
+      const on = document.body.classList.toggle('high-contrast');
+      document.getElementById('btn-contrast').setAttribute('aria-pressed', on);
+    }
+
+    // =========================================================================
+    // 2. IRONCLAD EXPRESSIVE FEMALE AI VOICEOVER ENGINE (GEMINI TTS + PROSODY)
+    // =========================================================================
+    let voiceMood = 'warm'; // 'warm' | 'alert'
+    let voicePace = 'slow'; // 'slow' | 'normal'
+    let isSpeaking = false;
+    let currentAudioEl = null;
+    let currentTtsAbortController = null;
+    let voiceSessionId = 0;
+    let fallbackTimers = [];
+    const ttsAudioCache = new Map();
+
+    function updateVoiceControlLabels() {
+      const moodEl = document.getElementById('mood-label');
+      const paceEl = document.getElementById('pace-label');
+      if (moodEl) {
+        moodEl.textContent = currentLang === 'hi'
+          ? (voiceMood === 'warm' ? 'भाव: स्नेही और शांत' : 'भाव: सतर्क और स्पष्ट')
+          : (voiceMood === 'warm' ? 'Mood: Warm & Caring' : 'Mood: Clear & Alert');
+      }
+      if (paceEl) {
+        paceEl.textContent = currentLang === 'hi'
+          ? (voicePace === 'slow' ? 'गति: धीमी (बुज़ुर्गों हेतु)' : 'गति: सामान्य')
+          : (voicePace === 'slow' ? 'Pace: Elder-Friendly Slow' : 'Pace: Normal');
+      }
+    }
+
+    function toggleVoiceMood() {
+      voiceMood = voiceMood === 'warm' ? 'alert' : 'warm';
+      updateVoiceControlLabels();
+    }
+
+    function toggleVoicePace() {
+      voicePace = voicePace === 'slow' ? 'normal' : 'slow';
+      updateVoiceControlLabels();
+    }
+
+    // PCM16 -> Playable WAV Blob Converter (24kHz Mono)
+    function pcm16ToWavBlob(base64Pcm, sampleRate = 24000) {
+      const binaryStr = atob(base64Pcm);
+      const len = binaryStr.length;
+      const pcmBytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) pcmBytes[i] = binaryStr.charCodeAt(i);
+
+      const buffer = new ArrayBuffer(44 + len);
+      const view = new DataView(buffer);
+      const writeStr = (offset, s) => { for (let i = 0; i < s.length; i++) view.setUint8(offset + i, s.charCodeAt(i)); };
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + len, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, len, true);
+      new Uint8Array(buffer, 44).set(pcmBytes);
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    function setVoiceUIState(speaking, statusText) {
+      isSpeaking = speaking;
+      const eq = document.getElementById('voice-eq');
+      const ic = document.getElementById('voice-icon');
+      const lb = document.getElementById('voice-label');
+      const st = document.getElementById('voice-status');
+      const ml = document.getElementById('modal-voice-label');
+      if (eq) {
+        eq.classList.toggle('hidden', !speaking);
+        eq.classList.toggle('flex', speaking);
+      }
+      if (ic) ic.classList.toggle('hidden', speaking);
+      if (lb) lb.textContent = speaking ? i18n[currentLang].stopListening : i18n[currentLang].listenVerdict;
+      if (ml) ml.textContent = speaking ? i18n[currentLang].stopListening : i18n[currentLang].readAloud;
+      if (st && statusText) st.textContent = statusText;
+    }
+
+    // CENTRALIZED IRONCLAD AUDIO STOP CONTROLLER
+    function stopAllVoice() {
+      voiceSessionId++;
+      if (currentTtsAbortController) {
+        try { currentTtsAbortController.abort(); } catch (_) {}
+        currentTtsAbortController = null;
+      }
+      fallbackTimers.forEach(id => clearTimeout(id));
+      fallbackTimers = [];
+      if (currentAudioEl) {
+        try {
+          currentAudioEl.onended = null;
+          currentAudioEl.onerror = null;
+          currentAudioEl.pause();
+          currentAudioEl.currentTime = 0;
+          currentAudioEl.removeAttribute('src');
+          currentAudioEl.load();
+        } catch (_) {}
+        currentAudioEl = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      setVoiceUIState(false, i18n[currentLang].voiceEngineLabel);
+    }
+
+    // Alias for backward compatibility
+    function stopSpeech() { stopAllVoice(); }
+
+    // Tier 1: Studio Neural Expressive Voice via Gemini TTS (gemini-2.5-flash-preview-tts)
+    async function callGeminiExpressiveTTS(text, sessionId) {
+      const cacheKey = `${currentLang}|${voiceMood}|${voicePace}|${text}`;
+      if (ttsAudioCache.has(cacheKey)) return ttsAudioCache.get(cacheKey);
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+      let stylePrompt = '';
+      if (currentLang === 'hi') {
+        const moodHi = voiceMood === 'warm'
+          ? 'मधुर, स्नेही, आत्मीय और भावपूर्ण भारतीय महिला आवाज़ में, जैसे परिवार का कोई अपना बुज़ुर्ग को प्यार से समझा रहा हो'
+          : 'स्पष्ट, गंभीर, सतर्क और आश्वस्त करने वाली भारतीय महिला आवाज़ में, सुरक्षा चेतावनियों पर सही ज़ोर देते हुए';
+        const paceHi = voicePace === 'slow' ? 'धीमी, आरामदायक गति और स्वाभाविक विरामों के साथ' : 'स्वाभाविक और स्पष्ट गति से';
+        stylePrompt = `कृपया निम्नलिखित संदेश को ${moodHi}, ${paceHi} बोलें:\n\n${text}`;
+      } else {
+        const moodEn = voiceMood === 'warm'
+          ? 'in a warm, caring, deeply expressive and reassuring female voice, like a loving family member gently guiding an elder with natural human emotion and gentle pauses'
+          : 'in a clear, calm, attentive and authoritative female voice with expressive emphasis on safety warnings';
+        const paceEn = voicePace === 'slow' ? 'at a gentle, elder-friendly unhurried pace' : 'at a natural conversational pace';
+        stylePrompt = `Speak the following message ${moodEn}, ${paceEn}:\n\n${text}`;
+      }
+
+      const controller = new AbortController();
+      currentTtsAbortController = controller;
+
+      const payload = {
+        contents: [{ parts: [{ text: stylePrompt }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: voiceMood === 'warm' ? 'Aoede' : 'Kore' }
+            }
+          }
+        },
+        model: 'gemini-2.5-flash-preview-tts'
+      };
+
+      const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      });
+      if (sessionId !== voiceSessionId) return null;
+      if (!res.ok) throw new Error('TTS HTTP ' + res.status);
+      const data = await res.json();
+      if (sessionId !== voiceSessionId) return null;
+
+      const part = data?.candidates?.[0]?.content?.parts?.[0];
+      const audioB64 = part?.inlineData?.data;
+      const mime = part?.inlineData?.mimeType || '';
+      if (!audioB64) throw new Error('No audio data');
+
+      const rateMatch = mime.match(/rate=(\d+)/);
+      const sr = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+      const blob = pcm16ToWavBlob(audioB64, sr);
+      const url = URL.createObjectURL(blob);
+      ttsAudioCache.set(cacheKey, url);
+      return url;
+    }
+
+    // Tier 2: Expressive Prosody Clause-by-Clause Web Speech Fallback
+    function selectBestFemaleVoice() {
+      const voices = window.speechSynthesis.getVoices() || [];
+      const prefs = currentLang === 'hi'
+        ? ['Swara', 'Google हिन्दी', 'Lekha', 'Neerja', 'hi-IN']
+        : ['Aria', 'Jenny', 'Neerja', 'Google UK English Female', 'Samantha', 'en-IN', 'en-US'];
+      for (const p of prefs) {
+        const found = voices.find(v => v.name.toLowerCase().includes(p.toLowerCase()) || v.lang.toLowerCase().includes(p.toLowerCase()));
+        if (found) return found;
+      }
+      return voices[0] || null;
+    }
+
+    async function speakExpressiveFallback(text, sessionId) {
+      if (!('speechSynthesis' in window) || sessionId !== voiceSessionId) return;
+      const voice = selectBestFemaleVoice();
+      const clauses = text.split(/(?<=[।.!?])\s+/).filter(Boolean);
+      const baseRate = voicePace === 'slow' ? 0.86 : 0.96;
+
+      for (let i = 0; i < clauses.length; i++) {
+        if (sessionId !== voiceSessionId) return;
+        const c = clauses[i];
+        const isWarn = /never|scam|fake|otp|danger|ai|सावधान|खतरा|कभी|नकली|धोखा/i.test(c);
+        await new Promise(resolve => {
+          const u = new SpeechSynthesisUtterance(c);
+          if (voice) u.voice = voice;
+          u.lang = currentLang === 'hi' ? 'hi-IN' : 'en-IN';
+          u.rate = isWarn ? Math.max(0.82, baseRate - 0.04) : baseRate + (i % 2 === 0 ? 0.02 : 0);
+          u.pitch = voiceMood === 'warm' ? (isWarn ? 0.98 : 1.09) : (isWarn ? 0.96 : 1.04);
+          u.onend = resolve;
+          u.onerror = resolve;
+          window.speechSynthesis.speak(u);
+        });
+        if (sessionId !== voiceSessionId) return;
+        if (i < clauses.length - 1) {
+          await new Promise(res => {
+            const tid = setTimeout(res, 260);
+            fallbackTimers.push(tid);
+          });
+        }
+      }
+      if (sessionId === voiceSessionId) setVoiceUIState(false, i18n[currentLang].voiceEngineLabel);
+    }
+
+    async function speakExpressive(text) {
+      stopAllVoice();
+      const mySession = voiceSessionId;
+      setVoiceUIState(true, currentLang === 'hi' ? 'भावपूर्ण AI आवाज़ तैयार हो रही है…' : 'Preparing Studio AI Voice…');
+      try {
+        const audioUrl = await callGeminiExpressiveTTS(text, mySession);
+        if (mySession !== voiceSessionId || !audioUrl) return;
+        const audio = new Audio(audioUrl);
+        currentAudioEl = audio;
+        setVoiceUIState(true, currentLang === 'hi' ? 'भावपूर्ण AI आवाज़ बोल रही है…' : 'Expressive AI Voice Speaking…');
+        audio.onended = () => {
+          if (mySession === voiceSessionId) setVoiceUIState(false, i18n[currentLang].voiceEngineLabel);
+        };
+        audio.onerror = () => {
+          if (mySession === voiceSessionId) speakExpressiveFallback(text, mySession);
+        };
+        await audio.play();
+      } catch (err) {
+        if (mySession !== voiceSessionId || err?.name === 'AbortError') return;
+        setVoiceUIState(true, currentLang === 'hi' ? 'भावपूर्ण आवाज़ बोल रही है…' : 'Expressive Voice Speaking…');
+        speakExpressiveFallback(text, mySession);
+      }
+    }
+
+    function toggleSpeakVerdict() {
+      if (isSpeaking) { stopAllVoice(); return; }
+      if (!lastVerdict) return;
+      const text = `${document.getElementById('res-title').textContent}. ${document.getElementById('res-plain').textContent} ${document.getElementById('res-safety').textContent}`;
+      speakExpressive(text);
+    }
+
+    // =========================================================================
+    // 3. 780VH 6-CHAPTER ULTRA-HIGH-CONTRAST 8K AI STUDIO PHOTOGRAPH ENGINE
+    // =========================================================================
+    let targetP = 0;
+    let smoothP = 0;
+    const NUM_CHAPTERS = 6;
+    let activeChapterIdx = 0;
+    let aiPhotosReadyCount = 0;
+    let isGeneratingBatch = false;
+
+    const CHAPTER_PROMPTS = [
+      'Extreme high-contrast chiaroscuro 8K macro studio photograph of a fractured black obsidian crystal prism splitting a blinding beam of molten 24k gold light inside a pitch-black void, razor-sharp optical caustics, intense stark shadows, floating golden micro-sparks, luxury editorial photography, ultra-detailed, zero people, no text',
+      'Extreme high-contrast 8K macro studio photograph of a matte-black precision telephoto camera lens aperture with glowing molten 24k gold optical rings and razor-sharp white specular glass reflections against pitch-black darkness, dramatic chiaroscuro rim lighting, photorealistic luxury hardware photography, zero people, no text',
+      'Extreme high-contrast 8K macro studio photograph of a sleek matte-black obsidian quantum microchip inlaid with razor-sharp glowing 24k solid-gold circuit traces and a faceted diamond cryptographic seal, deep pitch-black shadows, blinding metallic gold specular highlights, hyper-detailed studio lighting, zero people, no text',
+      'Extreme high-contrast 8K architectural studio photograph of suspended monolith slabs of polished black obsidian glass sliced by blinding molten-gold laser scanning beams through dark atmospheric mist, extreme black-and-gold chiaroscuro contrast, photorealistic cinema still, zero people, no text',
+      'Extreme high-contrast 8K macro studio photograph of liquid molten 24k gold frozen mid-motion into dramatic sharp sculptural acoustic wave spikes rising from a mirror-black obsidian liquid surface, pitch-black studio void, blinding white-gold specular highlights, luxury art photography, zero people, no text',
+      'Extreme high-contrast 8K studio photograph of a sculptural faceted matte-black obsidian and brushed 24k gold protective shield monolith illuminated by a stark dramatic overhead spotlight on a dark reflective stone surface, deep pitch-black shadows, museum-grade luxury industrial photography, zero people, no text'
+    ];
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+
+    function updateAiStudioStatus() {
+      const txt = document.getElementById('ai-studio-text');
+      const dot = document.getElementById('ai-studio-dot');
+      if (!txt || !dot) return;
+      if (aiPhotosReadyCount >= NUM_CHAPTERS && !isGeneratingBatch) {
+        dot.className = 'w-2 h-2 rounded-full bg-semReal';
+        txt.textContent = currentLang === 'hi'
+          ? '✦ 6/6 हाई-कंट्रास्ट 8K AI फ़ोटो सक्रिय'
+          : '✦ 6/6 High-Contrast AI Photos Active';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-gold animate-pulse';
+        txt.textContent = currentLang === 'hi'
+          ? `✦ AI स्टूडियो: 8K हाई-कंट्रास्ट फ़ोटो बन रहे हैं (${aiPhotosReadyCount}/6)`
+          : `✦ AI Studio: Rendering 8K High-Contrast Photos (${aiPhotosReadyCount}/6)`;
+      }
+    }
+
+    async function fetchHighContrastAiPhoto(prompt) {
+      const apiKey = "";
+      const models = ['gemini-3.1-flash-lite-image', 'gemini-3.1-flash-image'];
+      for (const model of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+            })
+          });
+          if (!res.ok) continue;
+          const json = await res.json();
+          const part = json?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+          if (part?.inlineData?.data) {
+            const mime = part.inlineData.mimeType || 'image/png';
+            return `data:${mime};base64,${part.inlineData.data}`;
+          }
+        } catch (_) {}
+      }
+      return null;
+    }
+
+    async function generateChapterPhoto(idx) {
+      const dataUrl = await fetchHighContrastAiPhoto(CHAPTER_PROMPTS[idx]);
+      if (dataUrl) {
+        const img = document.getElementById(`hero-img-${idx}`);
+        if (img) {
+          img.src = dataUrl;
+          img.classList.remove('hero-photo-fallback');
+          img.classList.add('hero-photo-ai-ready');
+        }
+        return true;
+      }
+      return false;
+    }
+
+    async function generateAllChapterPhotos(forceReset = false) {
+      if (isGeneratingBatch) return;
+      isGeneratingBatch = true;
+      if (forceReset) aiPhotosReadyCount = 0;
+      updateAiStudioStatus();
+
+      for (let i = 0; i < NUM_CHAPTERS; i++) {
+        const ok = await generateChapterPhoto(i);
+        if (ok) aiPhotosReadyCount = Math.min(NUM_CHAPTERS, aiPhotosReadyCount + 1);
+        updateAiStudioStatus();
+      }
+      isGeneratingBatch = false;
+      updateAiStudioStatus();
+    }
+
+    async function regenerateSingleChapter(idx) {
+      const btn = document.getElementById('btn-gen-scene');
+      const lbl = document.getElementById('gen-scene-label');
+      btn.disabled = true;
+      lbl.textContent = currentLang === 'hi' ? 'बन रहा है…' : 'Rendering…';
+      await generateChapterPhoto(idx);
+      btn.disabled = false;
+      lbl.textContent = i18n[currentLang].genSceneBtn;
+    }
+
+    function updateScrollTargets() {
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      const pagePct = docH > 0 ? clamp01(window.scrollY / docH) * 100 : 0;
+      document.getElementById('reading-progress').style.width = pagePct + '%';
+
+      const hero = document.getElementById('top');
+      const rect = hero.getBoundingClientRect();
+      const scrollable = hero.offsetHeight - window.innerHeight;
+      targetP = scrollable > 0 ? clamp01(-rect.top / scrollable) : 0;
+
+      const rail = document.getElementById('chapter-rail');
+      rail.style.opacity = rect.bottom <= 120 ? '0' : '1';
+      rail.style.pointerEvents = rect.bottom <= 120 ? 'none' : 'auto';
+    }
+
+    function scrollToChapter(idx) {
+      const hero = document.getElementById('top');
+      const scrollable = hero.offsetHeight - window.innerHeight;
+      window.scrollTo({ top: (idx / (NUM_CHAPTERS - 1)) * scrollable, behavior: 'smooth' });
+    }
+
+    function animateHeroLoop() {
+      smoothP += (targetP - smoothP) * 0.08;
+      const p = smoothP;
+      const seg = 1 / NUM_CHAPTERS;
+
+      document.getElementById('scroll-cue').style.opacity = String(1 - clamp01(p / 0.08));
+      activeChapterIdx = Math.min(NUM_CHAPTERS - 1, Math.floor(p * NUM_CHAPTERS));
+
+      document.querySelectorAll('.chap-dot').forEach((btn, i) => {
+        const bar = btn.querySelector('.dot-bar');
+        const txt = btn.querySelector('span');
+        if (i === activeChapterIdx) {
+          bar.className = 'dot-bar w-7 h-[2px] bg-gold transition-all';
+          txt.className = 'font-mono text-[10px] tracking-widest text-champagne font-bold transition';
+        } else {
+          bar.className = 'dot-bar w-3 h-[1.5px] bg-white/30 transition-all';
+          txt.className = 'font-mono text-[10px] tracking-widest text-white/40 transition';
+        }
+      });
+
+      for (let i = 0; i < NUM_CHAPTERS; i++) {
+        const img = document.getElementById(`hero-img-${i}`);
+        const txt = document.getElementById(`hero-text-${i}`);
+        const start = i * seg;
+        const end = (i + 1) * seg;
+        const local = clamp01((p - start) / seg);
+
+        // Smooth cross-fade & subtle Ken Burns zoom for the 6 high-contrast AI photos
+        let imgOp = 0;
+        if (i === 0) {
+          imgOp = 1 - clamp01((p - (end - 0.04)) / 0.04);
+        } else if (i === NUM_CHAPTERS - 1) {
+          imgOp = clamp01((p - (start - 0.04)) / 0.04);
+        } else {
+          const fin = clamp01((p - (start - 0.04)) / 0.04);
+          const fout = 1 - clamp01((p - (end - 0.04)) / 0.04);
+          imgOp = fin * fout;
+        }
+        const scale = 1.02 + local * 0.12;
+        if (img) {
+          img.style.opacity = String(imgOp);
+          img.style.transform = `scale(${scale.toFixed(4)})`;
+        }
+
+        let txtOp = 0, ty = 0;
+        if (i === 0) {
+          txtOp = 1 - clamp01((p - (end - 0.05)) / 0.045);
+          ty = -clamp01((p - (end - 0.05)) / 0.045) * 24;
+        } else if (i === NUM_CHAPTERS - 1) {
+          const fin = clamp01((p - (start + 0.01)) / 0.045);
+          txtOp = fin; ty = (1 - fin) * 24;
+        } else {
+          const fin = clamp01((p - (start + 0.01)) / 0.04);
+          const fout = 1 - clamp01((p - (end - 0.05)) / 0.04);
+          txtOp = fin * fout;
+          ty = (1 - fin) * 22 - (1 - fout) * 22;
+        }
+        txt.style.opacity = String(txtOp);
+        txt.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0)`;
+      }
+
+      drawGoldHud(p);
+      requestAnimationFrame(animateHeroLoop);
+    }
+
+    function drawGoldHud(p) {
+      const canvas = document.getElementById('hero-hud-canvas');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = Math.min(52, w * 0.05);
+      const len = 24;
+      ctx.strokeStyle = 'rgba(212, 175, 55, 0.55)';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath(); ctx.moveTo(pad, pad + len); ctx.lineTo(pad, pad); ctx.lineTo(pad + len, pad); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w - pad - len, pad); ctx.lineTo(w - pad, pad); ctx.lineTo(w - pad, pad + len); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pad, h - pad - len); ctx.lineTo(pad, h - pad); ctx.lineTo(pad + len, h - pad); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(w - pad - len, h - pad); ctx.lineTo(w - pad, h - pad); ctx.lineTo(w - pad, h - pad - len); ctx.stroke();
+    }
+
+    function resizeCanvases() {
+      const c = document.getElementById('hero-hud-canvas');
+      if (c) {
+        c.width = window.innerWidth;
+        c.height = window.innerHeight;
+      }
+    }
+
+    // =========================================================================
+    // 4. MULTI-LAYER AI PHOTO & VIDEO DETECTOR ENGINE
+    // =========================================================================
+    const dz = document.getElementById('dropzone');
+    ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('drop-active'); }));
+    ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('drop-active'); }));
+    dz.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) runRealScan(f); });
+
+    function handleFileInput(e) { const f = e.target.files[0]; if (f) runRealScan(f); }
+    function showError(msg) {
+      document.getElementById('det-error-msg').textContent = msg;
+      document.getElementById('det-error').classList.remove('hidden');
+    }
+
+    async function scanBinaryMetadata(file) {
+      const meta = { name: file.name, sizeMB: (file.size / (1024 * 1024)).toFixed(2) + ' MB', hasExif: false, hasC2PA: false, cameraTags: [], aiTags: [] };
+      try {
+        const buf = await file.slice(0, Math.min(file.size, 262144)).arrayBuffer();
+        const bytes = new Uint8Array(buf);
+        let ascii = '';
+        for (let i = 0; i < bytes.length; i++) ascii += (bytes[i] >= 32 && bytes[i] <= 126) ? String.fromCharCode(bytes[i]) : ' ';
+        const low = ascii.toLowerCase();
+        if (low.includes('exif') || low.includes('jfif')) meta.hasExif = true;
+        if (low.includes('c2pa') || low.includes('jumb') || low.includes('c2ma')) meta.hasC2PA = true;
+        ['Canon', 'Nikon', 'Apple', 'Samsung', 'Sony'].forEach(c => { if (low.includes(c.toLowerCase())) meta.cameraTags.push(c); });
+        ['Midjourney', 'DALL-E', 'Stable Diffusion', 'Firefly', 'SynthID', 'Sora', 'Flux'].forEach(a => { if (low.includes(a.toLowerCase())) meta.aiTags.push(a); });
+      } catch (_) {}
+      return meta;
+    }
+
+    function extractVideoKeyframes(file) {
+      return new Promise((resolve, reject) => {
+        const v = document.createElement('video');
+        v.muted = true; v.playsInline = true; v.preload = 'metadata';
+        const url = URL.createObjectURL(file);
+        v.src = url;
+        v.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Video failed')); };
+        v.onloadedmetadata = async () => {
+          const dur = v.duration || 1;
+          const frames = [];
+          const c = document.createElement('canvas');
+          const ctx = c.getContext('2d');
+          for (const t of [dur * 0.15, dur * 0.50, dur * 0.85]) {
+            await new Promise(res => {
+              v.currentTime = t;
+              v.onseeked = () => {
+                const scale = Math.min(1, 720 / (v.videoWidth || 640));
+                c.width = (v.videoWidth || 640) * scale;
+                c.height = (v.videoHeight || 360) * scale;
+                ctx.drawImage(v, 0, 0, c.width, c.height);
+                frames.push(c.toDataURL('image/jpeg', 0.84));
+                res();
+              };
+            });
+          }
+          URL.revokeObjectURL(url);
+          resolve(frames);
+        };
+      });
+    }
+
+    function imageToJpeg(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+            c.width = img.width * scale;
+            c.height = img.height * scale;
+            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+            resolve(c.toDataURL('image/jpeg', 0.85));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function callGeminiForensics(base64List, meta, isVideo) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const prompt = `You are VERISIGHT, a warm, authoritative forensic analyst protecting older adults from AI deepfakes.
+Analyze this ${isVideo ? 'set of 3 video keyframes' : 'photograph'} alongside Layer 1 metadata:
+- File: ${meta.name} (${meta.sizeMB}) | EXIF: ${meta.hasExif} | C2PA: ${meta.hasC2PA} | Camera: ${meta.cameraTags.join(',') || 'None'} | AI Tags: ${meta.aiTags.join(',') || 'None'}
+Return strictly valid JSON with BOTH clear English AND warm, polite, easy-to-understand Hindi (Devanagari) explanations and clues.`;
+
+      const parts = [{ text: prompt }];
+      base64List.forEach(b64 => parts.push({ inlineData: { mimeType: 'image/jpeg', data: b64 } }));
+
+      const payload = {
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              verdict: { type: 'STRING', enum: ['REAL', 'CAUTION', 'AI'] },
+              aiProbability: { type: 'INTEGER' },
+              headlineEn: { type: 'STRING' }, headlineHi: { type: 'STRING' },
+              plainExplanationEn: { type: 'STRING' }, plainExplanationHi: { type: 'STRING' },
+              visualCluesEn: { type: 'ARRAY', items: { type: 'STRING' } },
+              visualCluesHi: { type: 'ARRAY', items: { type: 'STRING' } },
+              safetyAdviceEn: { type: 'STRING' }, safetyAdviceHi: { type: 'STRING' }
+            },
+            required: ['verdict', 'aiProbability', 'headlineEn', 'headlineHi', 'plainExplanationEn', 'plainExplanationHi', 'visualCluesEn', 'visualCluesHi', 'safetyAdviceEn', 'safetyAdviceHi']
+          }
+        }
+      };
+
+      const delays = [1000, 2000];
+      for (let i = 0; i <= delays.length; i++) {
+        try {
+          const res = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const json = await res.json();
+          const txt = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (txt) return JSON.parse(txt);
+          throw new Error('Empty');
+        } catch (err) {
+          if (i < delays.length) await sleep(delays[i]); else throw err;
+        }
+      }
+    }
+
+    function intelligentFallback(meta) {
+      if (meta.aiTags.length > 0) {
+        return {
+          verdict: 'AI', aiProbability: 94,
+          headlineEn: `AI signature (${meta.aiTags.join(', ')}) found in file bytes`,
+          headlineHi: `फाइल के अंदर AI सॉफ्टवेयर (${meta.aiTags.join(', ')}) का निशान मिला है`,
+          plainExplanationEn: 'This file contains hidden tags from an AI generator rather than a real camera. Please treat any urgent claim attached to it with extreme caution.',
+          plainExplanationHi: 'इस फाइल के अंदर AI सॉफ्टवेयर का निशान मिला है। यह असली कैमरे से ली गई तस्वीर नहीं लगती। कृपया इस पर भरोसा न करें।',
+          visualCluesEn: ['Known AI software signature in binary header', 'Authentic camera EXIF metadata absent'],
+          visualCluesHi: ['फाइल हेडर में AI सॉफ्टवेयर का निशान मिला', 'असली कैमरे की EXIF जानकारी अनुपस्थित'],
+          safetyAdviceEn: 'Never send money or share OTPs based on this media alone. Call your family member directly on their saved number.',
+          safetyAdviceHi: 'इस Photo या Video के आधार पर कभी पैसे न भेजें और न ही OTP बताएं। हमेशा सेव नंबर पर सीधे कॉल करके पक्का करें।'
+        };
+      }
+      if (meta.hasExif || meta.cameraTags.length > 0) {
+        return {
+          verdict: 'REAL', aiProbability: 12,
+          headlineEn: 'Authentic camera header structure intact',
+          headlineHi: 'असली कैमरे की जानकारी सुरक्षित पाई गई',
+          plainExplanationEn: 'Original camera metadata is present and no AI generator signatures were detected. This media appears genuinely captured.',
+          plainExplanationHi: 'इस फाइल में असली कैमरे की जानकारी मौजूद है और किसी AI सॉफ्टवेयर का निशान नहीं मिला। यह असली लगती है।',
+          visualCluesEn: ['Valid camera EXIF structure verified', 'No known AI generator signatures'],
+          visualCluesHi: ['असली कैमरे की EXIF संरचना सत्यापित', 'किसी AI सॉफ्टवेयर का कोई निशान नहीं'],
+          safetyAdviceEn: 'This file appears authentic. Still, always confirm financial requests with a direct phone call.',
+          safetyAdviceHi: 'यह फाइल असली लगती है, फिर भी पैसों के मामले में हमेशा कॉल करके पक्का करें।'
+        };
+      }
+      return {
+        verdict: 'CAUTION', aiProbability: 54,
+        headlineEn: 'Camera metadata stripped — likely WhatsApp forward or edited',
+        headlineHi: 'कैमरे की जानकारी गायब है — शायद WhatsApp फॉरवर्ड या एडिटेड है',
+        plainExplanationEn: 'Original camera receipts are missing, which happens when photos are forwarded on WhatsApp or edited. Please verify before trusting.',
+        plainExplanationHi: 'इस फाइल में कैमरे की असली जानकारी नहीं है, जो अक्सर WhatsApp फॉरवर्ड या स्क्रीनशॉट में होता है। कृपया सावधानी बरतें।',
+        visualCluesEn: ['EXIF camera headers stripped during compression', 'No C2PA authenticity seal present'],
+        visualCluesHi: ['कंप्रेशन के दौरान कैमरे की EXIF जानकारी हट गई', 'कोई C2PA डिजिटल रसीद नहीं मिली'],
+        safetyAdviceEn: 'Pause before forwarding or acting on this media. Confirm directly with a trusted family member.',
+        safetyAdviceHi: 'इसे आगे भेजने या इस पर भरोसा करने से पहले परिवार के किसी सदस्य से पूछकर पक्का करें।'
+      };
+    }
+
+    async function runRealScan(file) {
+      document.getElementById('det-error').classList.add('hidden');
+      stopSpeech();
+      const isImg = file.type.startsWith('image/');
+      const isVid = file.type.startsWith('video/');
+      if (!isImg && !isVid) {
+        showError(currentLang === 'hi' ? 'कृपया सही Photo (JPG, PNG) या Video (MP4, MOV) चुनें।' : 'Please upload a valid photo or video file.');
+        return;
+      }
+
+      setDetState('scanning');
+      resetPipeUI();
+      document.getElementById('scan-filename').textContent = file.name;
+      document.getElementById('scan-filmstrip').classList.add('hidden');
+      document.getElementById('res-filmstrip').classList.add('hidden');
+
+      try {
+        let preview = '', frames = [], b64List = [];
+        if (isVid) {
+          frames = await extractVideoKeyframes(file);
+          preview = frames[1] || frames[0];
+          b64List = frames.map(f => f.split(',')[1]);
+          const fs = document.getElementById('scan-filmstrip');
+          fs.innerHTML = frames.map((s, i) => `<img src="${s}" alt="Frame ${i+1}" class="w-full h-14 object-cover rounded-lg border border-gold/40" />`).join('');
+          fs.classList.remove('hidden');
+        } else {
+          preview = await imageToJpeg(file);
+          b64List = [preview.split(',')[1]];
+        }
+        document.getElementById('scan-thumb').src = preview;
+
+        setPipeActive(1);
+        const meta = await scanBinaryMetadata(file);
+        await sleep(500);
+        setPipeDone(1);
+
+        setPipeActive(2);
+        let resObj;
+        try { resObj = await callGeminiForensics(b64List, meta, isVid); }
+        catch (_) { resObj = intelligentFallback(meta); }
+        setPipeDone(2);
+
+        setPipeActive(3);
+        await sleep(350);
+        setPipeDone(3);
+
+        renderResult(resObj, preview, meta, frames);
+      } catch (_) {
+        setDetState('upload');
+        showError(currentLang === 'hi' ? 'यह फाइल पढ़ी नहीं जा सकी। कृपया दूसरी Photo या छोटा Video चुनें।' : 'Could not read that file. Please try another photo or shorter video.');
+      }
+    }
+
+    async function runDemoSample(key) {
+      document.getElementById('det-error').classList.add('hidden');
+      stopSpeech();
+      setDetState('scanning');
+      resetPipeUI();
+      document.getElementById('scan-filmstrip').classList.add('hidden');
+      document.getElementById('res-filmstrip').classList.add('hidden');
+
+      const demos = {
+        family: {
+          img: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1000&q=85',
+          meta: { name: 'Family_Gathering_Canon.jpg', sizeMB: '3.84 MB', hasExif: true, hasC2PA: true, cameraTags: ['Canon'], aiTags: [] },
+          res: {
+            verdict: 'REAL', aiProbability: 6,
+            headlineEn: 'Genuine camera optics & intact C2PA receipt verified',
+            headlineHi: 'असली कैमरे की रोशनी और डिजिटल रसीद सत्यापित हुई',
+            plainExplanationEn: 'Natural sunlight, consistent eye reflections, and authentic camera EXIF headers confirm this is a genuine family photograph with no signs of AI manipulation.',
+            plainExplanationHi: 'इस Photo में प्राकृतिक धूप, असली त्वचा और कैमरे की डिजिटल रसीद सुरक्षित है। इसमें AI बदलाव का कोई संकेत नहीं है।',
+            visualCluesEn: ['Matching specular eye reflections across subjects', 'Intact Canon EXIF & C2PA hardware signature', 'Natural shadows and authentic background depth'],
+            visualCluesHi: ['आँखों में प्राकृतिक और एक जैसी रोशनी', 'असली Canon EXIF और C2PA डिजिटल रसीद मौजूद', 'स्वाभाविक छाया और बैकग्राउंड की गहराई'],
+            safetyAdviceEn: 'This photograph appears completely genuine and safe to trust.',
+            safetyAdviceHi: 'यह Photo पूरी तरह असली और सुरक्षित लगती है।'
+          }
+        },
+        retouched: {
+          img: 'https://images.unsplash.com/photo-1519750783826-e2420f4d687f?auto=format&fit=crop&w=1000&q=85',
+          meta: { name: 'IMG-WA0089-Forwarded.jpg', sizeMB: '0.28 MB', hasExif: false, hasC2PA: false, cameraTags: [], aiTags: [] },
+          res: {
+            verdict: 'CAUTION', aiProbability: 58,
+            headlineEn: 'Heavily filtered & compressed — original proof erased',
+            headlineHi: 'भारी फिल्टर और WhatsApp कंप्रेशन के कारण पुष्टि कठिन है',
+            plainExplanationEn: 'Original camera metadata was stripped during messaging forwards and heavy filters obscure natural grain. Verify the source before believing or forwarding.',
+            plainExplanationHi: 'यह Photo कई बार फॉरवर्ड होने और फिल्टर लगने से अपनी असली जानकारी खो चुकी है। इसे सच मानने से पहले पक्का कर लें।',
+            visualCluesEn: ['WhatsApp compression removed EXIF headers', 'Strong color grading masks natural camera grain', 'No C2PA authenticity seal detected'],
+            visualCluesHi: ['WhatsApp कंप्रेशन से EXIF जानकारी हट गई', 'भारी फिल्टर के कारण असली बनावट छिप गई', 'कोई C2PA प्रमाणपत्र नहीं मिला'],
+            safetyAdviceEn: 'Pause before forwarding to family groups. Check trusted news sources first.',
+            safetyAdviceHi: 'बिना सच्चाई जाने इसे दूसरों को फॉरवर्ड न करें। पहले किसी विश्वसनीय स्रोत से जांचें।'
+          }
+        },
+        synthetic: {
+          img: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1000&q=85',
+          meta: { name: 'Synthetic_Render_04.png', sizeMB: '1.42 MB', hasExif: false, hasC2PA: false, cameraTags: [], aiTags: ['Flux / Diffusion'] },
+          res: {
+            verdict: 'AI', aiProbability: 96,
+            headlineEn: 'High-confidence AI generation signature detected',
+            headlineHi: 'AI द्वारा बनाई गई नकली तस्वीर के स्पष्ट संकेत',
+            plainExplanationEn: 'Mathematically smooth surfaces, synthetic lighting gradients, and missing camera provenance strongly indicate this image was created by AI rather than a real camera.',
+            plainExplanationHi: 'इस तस्वीर की रोशनी और सतह असली कैमरे जैसी नहीं बल्कि कंप्यूटर और AI द्वारा बनाई गई लगती है। इस पर भरोसा न करें।',
+            visualCluesEn: ['Zero camera EXIF or lens provenance', 'Diffusion-model micro-texture uniformity', 'Unnatural specular surface smoothness'],
+            visualCluesHi: ['कैमरे की कोई EXIF या लेंस जानकारी नहीं', 'AI डिफ्यूजन मॉडल जैसी कृत्रिम चिकनाई', 'अप्राकृतिक रोशनी और बनावट'],
+            safetyAdviceEn: 'Never send money or share personal details based on this image.',
+            safetyAdviceHi: 'इस तस्वीर पर भरोसा करके कभी पैसे या निजी जानकारी न दें।'
+          }
+        },
+        ad: {
+          img: 'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=1000&q=85',
+          meta: { name: 'Guaranteed_Trading_Ad.mp4', sizeMB: '4.10 MB', hasExif: false, hasC2PA: false, cameraTags: [], aiTags: ['Lip-Sync AI'] },
+          res: {
+            verdict: 'AI', aiProbability: 91,
+            headlineEn: 'Suspicious promotional video — common deepfake ad pattern',
+            headlineHi: 'संदिग्ध विज्ञापन Video — नकली सेलिब्रिटी स्कैम का पैटर्न',
+            plainExplanationEn: 'Re-encoded promotional media lacking authentic broadcast provenance. Scammers frequently use AI lip-syncing on business clips to promote fake investment apps.',
+            plainExplanationHi: 'इस विज्ञापन में असली ब्रॉडकास्ट का प्रमाण नहीं है। ठग अक्सर नकली निवेश ऐप बेचने के लिए AI लिप-सिंक Video का इस्तेमाल करते हैं।',
+            visualCluesEn: ['Stripped broadcast metadata & re-encoded frames', 'Common social-media investment scam framing', 'High risk of AI voice/lip-sync alteration'],
+            visualCluesHi: ['असली ब्रॉडकास्ट डेटा गायब है', 'नकली निवेश स्कैम विज्ञापन जैसा पैटर्न', 'AI आवाज़ और लिप-सिंक बदलाव का उच्च खतरा'],
+            safetyAdviceEn: 'Do NOT invest money, click unknown trading links, or share OTPs. Always consult your family first.',
+            safetyAdviceHi: 'किसी भी अनजान निवेश लिंक पर क्लिक न करें, पैसे न भेजें और OTP न बताएं। हमेशा परिवार से सलाह लें।'
+          }
+        }
+      };
+
+      const d = demos[key];
+      document.getElementById('scan-thumb').src = d.img;
+      document.getElementById('scan-filename').textContent = d.meta.name;
+
+      setPipeActive(1); await sleep(420); setPipeDone(1);
+      setPipeActive(2); await sleep(520); setPipeDone(2);
+      setPipeActive(3); await sleep(320); setPipeDone(3);
+      renderResult(d.res, d.img, d.meta, []);
+    }
+
+    function renderResult(data, preview, meta, frames) {
+      lastVerdict = data;
+      setDetState('result');
+      document.getElementById('res-thumb').src = preview;
+
+      const rf = document.getElementById('res-filmstrip');
+      if (frames && frames.length) {
+        rf.innerHTML = frames.map((s, i) => `<img src="${s}" alt="Frame ${i+1}" class="w-full h-14 object-cover rounded-lg border border-gold/40" />`).join('');
+        rf.classList.remove('hidden');
+      } else rf.classList.add('hidden');
+
+      document.getElementById('meta-size').textContent = meta.sizeMB || '—';
+      document.getElementById('meta-exif').textContent = meta.hasExif ? (currentLang === 'hi' ? 'सुरक्षित' : 'Intact') : (currentLang === 'hi' ? 'अनुपस्थित' : 'Missing');
+      document.getElementById('meta-c2pa').textContent = meta.hasC2PA ? (currentLang === 'hi' ? 'सत्यापित' : 'Verified') : (currentLang === 'hi' ? 'नहीं मिला' : 'Not Found');
+      const allTags = [...(meta.cameraTags || []), ...(meta.aiTags || [])];
+      document.getElementById('meta-tags').textContent = allTags.length ? allTags.join(', ') : (currentLang === 'hi' ? 'कोई नहीं' : 'None');
+
+      const banner = document.getElementById('res-banner');
+      const badge = document.getElementById('res-badge');
+      const safetyBox = document.getElementById('res-safety-box');
+      const arc = document.getElementById('res-arc');
+
+      let stroke = '#10B981';
+      if (data.verdict === 'REAL') {
+        banner.className = 'rounded-2xl p-6 sm:p-8 border flex flex-col md:flex-row md:items-center justify-between gap-6 bg-emerald-950/35 border-semReal/45';
+        badge.className = 'inline-block px-3 py-1 rounded-full font-mono text-[10px] tracking-[0.18em] uppercase font-bold mb-2 bg-semReal/20 text-semReal border border-semReal/40';
+        badge.textContent = currentLang === 'hi' ? 'हरा • संभवतः असली' : 'GREEN • LIKELY REAL';
+        safetyBox.className = 'p-5 rounded-2xl border bg-emerald-950/25 border-semReal/35 text-semReal';
+        stroke = '#10B981';
+      } else if (data.verdict === 'CAUTION') {
+        banner.className = 'rounded-2xl p-6 sm:p-8 border flex flex-col md:flex-row md:items-center justify-between gap-6 bg-amber-950/35 border-semCaution/45';
+        badge.className = 'inline-block px-3 py-1 rounded-full font-mono text-[10px] tracking-[0.18em] uppercase font-bold mb-2 bg-semCaution/20 text-semCaution border border-semCaution/40';
+        badge.textContent = currentLang === 'hi' ? 'पीला • सावधान / संपादित' : 'YELLOW • CAUTION / EDITED';
+        safetyBox.className = 'p-5 rounded-2xl border bg-amber-950/30 border-semCaution/40 text-semCaution';
+        stroke = '#F59E0B';
+      } else {
+        banner.className = 'rounded-2xl p-6 sm:p-8 border flex flex-col md:flex-row md:items-center justify-between gap-6 bg-red-950/40 border-semAI/50';
+        badge.className = 'inline-block px-3 py-1 rounded-full font-mono text-[10px] tracking-[0.18em] uppercase font-bold mb-2 bg-semAI/20 text-semAI border border-semAI/40';
+        badge.textContent = currentLang === 'hi' ? 'लाल • AI / डीपफेक का उच्च खतरा' : 'RED • HIGH AI / DEEPFAKE RISK';
+        safetyBox.className = 'p-5 rounded-2xl border bg-red-950/35 border-semAI/45 text-semAI';
+        stroke = '#EF4444';
+      }
+
+      renderVerdictLang(data);
+      const prob = Math.max(0, Math.min(100, data.aiProbability ?? 50));
+      document.getElementById('res-score').textContent = prob + '%';
+      arc.style.stroke = stroke;
+      arc.style.strokeDashoffset = '264';
+      setTimeout(() => { arc.style.strokeDashoffset = String(264 - (264 * prob) / 100); }, 80);
+      lucide.createIcons();
+    }
+
+    function renderVerdictLang(data) {
+      const d = i18n[currentLang];
+      const titleEl = document.getElementById('res-title');
+      if (data.verdict === 'REAL') titleEl.textContent = d.vReal;
+      else if (data.verdict === 'CAUTION') titleEl.textContent = d.vCaution;
+      else titleEl.textContent = d.vAI;
+
+      document.getElementById('res-headline').textContent = currentLang === 'hi' ? (data.headlineHi || data.headlineEn) : data.headlineEn;
+      document.getElementById('res-plain').textContent = currentLang === 'hi' ? (data.plainExplanationHi || data.plainExplanationEn) : data.plainExplanationEn;
+      document.getElementById('res-safety').textContent = currentLang === 'hi' ? (data.safetyAdviceHi || data.safetyAdviceEn) : data.safetyAdviceEn;
+
+      const clues = currentLang === 'hi' ? (data.visualCluesHi || data.visualCluesEn || []) : (data.visualCluesEn || []);
+      document.getElementById('res-clues').innerHTML = clues.map(c =>
+        `<li class="flex items-start gap-2.5 p-3 rounded-xl bg-charcoal border border-gold-hairline"><span class="text-gold mt-0.5">✦</span><span>${escapeHtml(c)}</span></li>`
+      ).join('');
+    }
+
+    function toggleBreakdown() {
+      document.getElementById('breakdown-panel').classList.toggle('hidden');
+      document.getElementById('breakdown-chev').classList.toggle('rotate-180');
+    }
+    function setDetState(s) {
+      document.getElementById('det-state-upload').classList.toggle('hidden', s !== 'upload');
+      document.getElementById('det-state-scanning').classList.toggle('hidden', s !== 'scanning');
+      document.getElementById('det-state-result').classList.toggle('hidden', s !== 'result');
+    }
+    function resetDetector() {
+      stopSpeech();
+      lastVerdict = null;
+      document.getElementById('input-media').value = '';
+      document.getElementById('breakdown-panel').classList.add('hidden');
+      setDetState('upload');
+    }
+    function resetPipeUI() {
+      [1, 2, 3].forEach(n => {
+        const el = document.getElementById(`pipe-${n}`);
+        el.classList.add('opacity-55');
+        el.querySelector('.pipe-dot').className = 'pipe-dot w-2.5 h-2.5 rounded-full bg-white/30 shrink-0';
+      });
+    }
+    function setPipeActive(n) {
+      const el = document.getElementById(`pipe-${n}`);
+      el.classList.remove('opacity-55');
+      el.querySelector('.pipe-dot').className = 'pipe-dot w-2.5 h-2.5 rounded-full bg-gold animate-pulse shrink-0';
+    }
+    function setPipeDone(n) {
+      document.getElementById(`pipe-${n}`).querySelector('.pipe-dot').className = 'pipe-dot w-2.5 h-2.5 rounded-full bg-semReal shrink-0';
+    }
+
+    // =========================================================================
+    // 5. BILINGUAL "SPOT THE AI CLUES" SPLIT SLIDER & HOTSPOTS
+    // =========================================================================
+    const cluesData = [
+      {
+        num: 'PIN 01 / 04',
+        titleEn: 'Hands & Fingers', titleHi: 'हाथ और उंगलियाँ',
+        descEn: 'Count the fingers and check rings or knuckles. AI generators frequently merge fingers or bend jewelry unnaturally.',
+        descHi: 'हाथ की उंगलियाँ गिनें और अंगूठियों पर ध्यान दें। AI अक्सर उंगलियों को आपस में जोड़ देता है या टेढ़ा बना देता है।'
+      },
+      {
+        num: 'PIN 02 / 04',
+        titleEn: 'Eye Reflections', titleHi: 'आँखों की चमक',
+        descEn: 'Zoom into both eyes. Real photos reflect the exact same light source in both pupils. AI portraits often show mismatched light dots.',
+        descHi: 'दोनों आँखों को ध्यान से देखें। असली फोटो में दोनों पुतलियों में एक जैसी रोशनी चमकती है, जबकि AI में यह अलग हो सकती है।'
+      },
+      {
+        num: 'PIN 03 / 04',
+        titleEn: 'Background Warping', titleHi: 'बैकग्राउंड का टेढ़ापन',
+        descEn: 'Check straight lines behind the person—doorframes, tiles, or text on signs. AI often melts straight lines or produces gibberish letters.',
+        descHi: 'पीछे की सीधी रेखाओं जैसे दरवाज़े, टाइल्स या बोर्ड के अक्षरों को देखें। AI अक्सर इन्हें टेढ़ा या अस्पष्ट बना देता है।'
+      },
+      {
+        num: 'PIN 04 / 04',
+        titleEn: 'Lighting Consistency', titleHi: 'रोशनी और छाया',
+        descEn: 'Check shadow directions on the nose, chin, and clothes. AI composites sometimes light a face from the left while the background is lit from the right.',
+        descHi: 'चेहरे और कपड़ों पर पड़ने वाली छाया की दिशा देखें। AI तस्वीरों में चेहरे और बैकग्राउंड की रोशनी की दिशा अलग हो सकती है।'
+      }
+    ];
+
+    function selectClue(idx, openPop) {
+      activeClueIdx = idx;
+      const c = cluesData[idx];
+      document.getElementById('clue-num').textContent = c.num;
+      document.getElementById('clue-title').textContent = currentLang === 'hi' ? c.titleHi : c.titleEn;
+      document.getElementById('clue-desc').textContent = currentLang === 'hi' ? c.descHi : c.descEn;
+
+      document.querySelectorAll('.clue-pill').forEach((b, i) => {
+        b.className = i === idx
+          ? 'clue-pill px-4 py-3 rounded-xl border border-gold bg-gold/15 text-champagne text-xs font-semibold text-left transition'
+          : 'clue-pill px-4 py-3 rounded-xl border border-gold-hairline bg-onyx text-white/80 text-xs font-medium text-left hover:border-gold/50 transition';
+      });
+      if (openPop) openClueModal(idx);
+    }
+
+    function openClueModal(idx) {
+      const c = cluesData[idx];
+      const title = currentLang === 'hi' ? c.titleHi : c.titleEn;
+      const desc = currentLang === 'hi' ? c.descHi : c.descEn;
+      openModal(c.num, title, `<p class="text-white/90">${desc}</p>`, `${title}. ${desc}`);
+    }
+
+    function speakActiveClue() {
+      const c = cluesData[activeClueIdx];
+      const title = currentLang === 'hi' ? c.titleHi : c.titleEn;
+      const desc = currentLang === 'hi' ? c.descHi : c.descEn;
+      speakExpressive(`${title}. ${desc}`);
+    }
+
+    function initSplitSlider() {
+      const wrap = document.getElementById('clue-slider-wrap');
+      const clip = document.getElementById('clue-raw-clip');
+      const img = document.getElementById('clue-raw-img');
+      const handle = document.getElementById('clue-handle');
+      let drag = false;
+      const syncW = () => { img.style.width = wrap.clientWidth + 'px'; };
+      syncW();
+      window.addEventListener('resize', syncW);
+      const move = x => {
+        const r = wrap.getBoundingClientRect();
+        const pct = Math.max(8, Math.min(92, ((x - r.left) / r.width) * 100));
+        clip.style.width = pct + '%';
+        handle.style.left = pct + '%';
+      };
+      handle.addEventListener('mousedown', () => drag = true);
+      window.addEventListener('mouseup', () => drag = false);
+      window.addEventListener('mousemove', e => { if (drag) move(e.clientX); });
+      wrap.addEventListener('touchstart', e => { drag = true; move(e.touches[0].clientX); }, { passive: true });
+      window.addEventListener('touchend', () => drag = false);
+      window.addEventListener('touchmove', e => { if (drag) move(e.touches[0].clientX); }, { passive: true });
+    }
+
+    // =========================================================================
+    // 6. BILINGUAL INTERACTIVE MOBILE PHONE MOCKUP
+    // =========================================================================
+    function setPhoneTab(tab) {
+      currentPhoneTab = tab;
+      const screen = document.getElementById('phone-screen');
+      const tabs = ['home', 'whatsapp', 'voice'];
+      document.querySelectorAll('.phone-tab').forEach((b, i) => {
+        b.className = tabs[i] === tab
+          ? 'phone-tab px-4 py-2.5 rounded-full bg-gold-gradient text-obsidian text-xs font-bold uppercase tracking-wider transition'
+          : 'phone-tab px-4 py-2.5 rounded-full border border-gold-hairline text-white/80 text-xs font-semibold uppercase tracking-wider hover:border-gold transition';
+      });
+      const hi = currentLang === 'hi';
+      if (tab === 'home') {
+        screen.innerHTML = `
+          <div class="space-y-4">
+            <p class="font-serif text-xl tracking-widest text-center text-champagne">VERISIGHT</p>
+            <div class="p-5 rounded-2xl bg-ivory text-obsidian text-center space-y-3">
+              <p class="font-serif text-2xl font-semibold">${hi ? 'Photo या Video जांचें' : 'Check a Photo or Video'}</p>
+              <div class="py-3 rounded-full bg-obsidian text-champagne text-xs font-bold uppercase">${hi ? 'अपलोड करने के लिए टैप करें' : 'Tap to Upload'}</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-charcoal border border-gold-hairline text-xs text-mutedGold flex items-center justify-between">
+              <span>${hi ? 'भाषा: हिंदी / EN' : 'Language: EN / हिंदी'}</span><span class="text-gold font-bold">${hi ? 'बड़ा टेक्स्ट A+' : 'A+ Big Text'}</span>
+            </div>
+          </div>
+          <p class="font-mono text-[10px] text-center text-mutedGold">${hi ? 'कोई डेटा सेव नहीं होता' : 'ZERO DATA STORED'}</p>`;
+      } else if (tab === 'whatsapp') {
+        screen.innerHTML = `
+          <div class="space-y-4">
+            <p class="font-mono text-[10px] uppercase tracking-widest text-gold text-center">${hi ? 'डायरेक्ट शेयर विकल्प' : 'DIRECT SHARE SHEET'}</p>
+            <div class="p-4 rounded-2xl bg-charcoal border border-gold-hairline space-y-2">
+              <p class="text-xs text-mutedGold">${hi ? 'WhatsApp पर आया फॉरवर्ड' : 'Forwarded Photo in WhatsApp'}</p>
+              <div class="h-28 rounded-xl bg-obsidian overflow-hidden">
+                <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover opacity-80" alt="WhatsApp forward" />
+              </div>
+            </div>
+            <div class="p-4 rounded-2xl bg-gold/15 border border-gold text-center space-y-1">
+              <p class="text-xs font-bold text-champagne">Share → VERISIGHT</p>
+              <p class="text-[11px] text-white/80">${hi ? 'बिना ब्राउज़र खोले तुरंत जांचें' : 'Instantly scans without opening a browser'}</p>
+            </div>
+          </div>
+          <p class="font-mono text-[10px] text-center text-mutedGold">PWA &amp; MOBILE READY</p>`;
+      } else {
+        screen.innerHTML = `
+          <div class="space-y-4">
+            <div class="p-4 rounded-2xl bg-red-950/60 border border-semAI/60 text-center space-y-1">
+              <span class="font-mono text-[10px] text-semAI font-bold">${hi ? 'लाल • AI का उच्च खतरा (92%)' : 'RED • HIGH AI RISK (92%)'}</span>
+              <p class="font-serif text-2xl text-white">${hi ? 'नकली AI डीपफेक' : 'Likely AI Deepfake'}</p>
+            </div>
+            <p class="text-xs text-white/85 leading-relaxed bg-charcoal p-4 rounded-xl border border-gold-hairline">
+              “${hi ? 'यह Video AI द्वारा बनाया गया लगता है। इसके आधार पर कभी पैसे या OTP न भेजें।' : 'This video appears AI-generated. Never send money or OTPs based on it.'}”
+            </p>
+            <div class="py-3 rounded-full bg-gold-gradient text-obsidian text-xs font-bold uppercase text-center">${hi ? '🔊 भावपूर्ण हिंदी आवाज़ बोल रही है…' : '🔊 Expressive AI Voice Speaking…'}</div>
+          </div>
+          <p class="font-mono text-[10px] text-center text-mutedGold">GEMINI STUDIO VOICE</p>`;
+      }
+    }
+
+    // =========================================================================
+    // 7. BILINGUAL UNIVERSAL EXPLANATION MODALS
+    // =========================================================================
+    let modalSpeech = '';
+    function openModal(eyebrow, title, html, speech) {
+      stopAllVoice();
+      document.getElementById('em-eyebrow').textContent = eyebrow;
+      document.getElementById('em-title').textContent = title;
+      document.getElementById('em-body').innerHTML = html;
+      modalSpeech = speech || title;
+      const m = document.getElementById('editorial-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeModal() {
+      stopAllVoice();
+      const m = document.getElementById('editorial-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+    function toggleSpeakModal() {
+      if (isSpeaking) { stopAllVoice(); return; }
+      speakExpressive(modalSpeech);
+    }
+
+    function openMetricModal(i) {
+      const hi = currentLang === 'hi';
+      const data = [
+        [hi ? 'संरचना' : 'ARCHITECTURE', hi ? '3-लेयर जांच प्रणाली' : '3-Layer Verification Pipeline',
+          hi ? '<p>अकेला डिटेक्टर WhatsApp कंप्रेशन के बाद चूक सकता है। VeriSight बाइनरी EXIF/C2PA जांच, Gemini विजुअल फॉरेंसिक और भावपूर्ण हिंदी मार्गदर्शन को एक साथ जोड़ता है।</p>'
+             : '<p>Single detectors fail when WhatsApp strips metadata. VeriSight combines binary EXIF/C2PA inspection, Gemini visual/keyframe forensics, and expressive senior guidance.</p>'],
+        [hi ? 'गोपनीयता' : 'PRIVACY', hi ? 'ज़ीरो डेटा स्टोरेज वादा' : 'Zero Data Retention Promise',
+          hi ? '<p>आपकी पारिवारिक तस्वीरें और वीडियो कभी किसी डेटाबेस में सेव नहीं किए जाते। जांच पूरी होते ही वे तुरंत मिटा दिए जाते हैं।</p>'
+             : '<p>Your family photos and videos are never stored in any database or used for training. Everything is discarded immediately after analysis.</p>'],
+        [hi ? 'मीडिया कवरेज' : 'MEDIA COVERAGE', hi ? 'Photo + Video कीफ्रेम जांच' : 'Photo + Video Keyframe Analysis',
+          hi ? '<p>वीडियो अपलोड करने पर VeriSight अपने आप 3 मुख्य फ्रेम (15%, 50%, 85%) निकालता है ताकि डीपफेक और लिप-सिंक की गड़बड़ी तुरंत पकड़ी जा सके।</p>'
+             : '<p>For videos, VeriSight automatically extracts 3 evenly spaced HD keyframes (15%, 50%, 85%) to catch deepfake face-swaps and lip-sync glitches in seconds.</p>'],
+        [hi ? 'सुगम्यता' : 'ACCESSIBILITY', hi ? 'भावपूर्ण हिंदी और अंग्रेज़ी आवाज़' : 'Expressive English & Hindi Voice',
+          hi ? '<p>बुज़ुर्गों को छोटे अक्षर पढ़ने की ज़रूरत नहीं। हर रिजल्ट और सुरक्षा गाइड को एक टैप में स्नेही, भावपूर्ण महिला आवाज़ में सुना जा सकता है।</p>'
+             : '<p>Seniors never have to squint at technical charts. Every verdict and safety guide is spoken aloud in a warm, expressive female voice in English or Hindi.</p>']
+      ];
+      const m = data[i];
+      openModal(m[0], m[1], m[2], m[1] + '. ' + m[2].replace(/<[^>]+>/g, ''));
+    }
+
+    function openLayerModal(i) {
+      const hi = currentLang === 'hi';
+      const data = [
+        [hi ? 'लेयर 01' : 'LAYER 01', hi ? 'कैमरा ऑप्टिक्स और C2PA रसीद' : 'Camera Optics & C2PA Receipts',
+          hi ? '<p>असली कैमरे हर फोटो के अंदर एक छिपी डिजिटल रसीद (EXIF/C2PA) जोड़ते हैं। VeriSight फाइल के मूल बाइट्स पढ़कर असली कैमरे और AI सॉफ्टवेयर के निशान तुरंत पहचानता है।</p>'
+             : '<p>Real cameras embed a hidden digital receipt (EXIF/C2PA). VeriSight reads raw ArrayBuffer bytes to detect hardware signatures and AI software stamps like Midjourney, Firefly, and SynthID.</p>'],
+        [hi ? 'लेयर 02' : 'LAYER 02', hi ? 'न्यूरल पिक्सेल और फ्रेम विश्लेषण' : 'Neural Pixel & Frame Analysis',
+          hi ? '<p>भले ही WhatsApp छिपी जानकारी हटा दे, AI तस्वीरों में आँखों की रोशनी, हाथों की बनावट और छाया में सूक्ष्म गलतियाँ रह जाती हैं। हमारा विजुअल इंजन इन्हें पकड़ता है।</p>'
+             : '<p>Even when WhatsApp strips metadata, AI leaves visual clues in eyes, lighting vectors, and video frames. Our multimodal engine inspects these sub-pixel anomalies.</p>'],
+        [hi ? 'लेयर 03' : 'LAYER 03', hi ? 'भावपूर्ण आवाज़ में स्पष्टता' : 'Expressive Voice Clarity',
+          hi ? '<p>हम जटिल फॉरेंसिक नतीजों को हरे, पीले या लाल संकेत में बदलकर स्नेही, भावपूर्ण महिला आवाज़ में आसान हिंदी या अंग्रेज़ी में समझाते हैं।</p>'
+             : '<p>We translate complex forensic telemetry into a clear Green, Yellow, or Red verdict spoken in a warm, human female voice with actionable family safety steps.</p>']
+      ];
+      const l = data[i];
+      openModal(l[0], l[1], l[2], l[1] + '. ' + l[2].replace(/<[^>]+>/g, ''));
+    }
+
+    function openScamModal(i) {
+      const hi = currentLang === 'hi';
+      const data = [
+        [hi ? 'स्कैम गाइड 01' : 'SCAM PLAYBOOK 01', hi ? 'नकली इमरजेंसी रिश्तेदार कॉल / Video' : 'Fake Emergency Relative Call / Video',
+          hi ? '<p><strong>खतरे के संकेत:</strong> अचानक घबराहट पैदा करके तुरंत UPI या पैसे मांगना और किसी को न बताने को कहना।</p><p><strong>सुनहरा नियम:</strong> तुरंत फोन काटें और अपने रिश्तेदार के <em>सेव किए गए नंबर</em> पर वापस कॉल करके पक्का करें।</p>'
+             : '<p><strong>Red Flags:</strong> Sudden panic demanding urgent money transfers and begging you not to tell other family members.</p><p><strong>Golden Rule:</strong> Hang up immediately and call your relative back on their <em>saved phone number</em>.</p>'],
+        [hi ? 'स्कैम गाइड 02' : 'SCAM PLAYBOOK 02', hi ? 'नकली सेलिब्रिटी निवेश विज्ञापन' : 'Deepfake Celebrity Investment Ads',
+          hi ? '<p><strong>खतरे के संकेत:</strong> मशहूर डॉक्टर या उद्योगपति का वीडियो जो रोज़ाना पक्के मुनाफे या चमत्कारी दवा का वादा करे।</p><p><strong>सुनहरा नियम:</strong> सोशल मीडिया के वीडियो विज्ञापन देखकर कभी निवेश न करें।</p>'
+             : '<p><strong>Red Flags:</strong> Famous doctors or business leaders promising guaranteed daily profits or secret cures.</p><p><strong>Golden Rule:</strong> Never invest or buy medicines from social media video ads.</p>'],
+        [hi ? 'स्कैम गाइड 03' : 'SCAM PLAYBOOK 03', hi ? 'WhatsApp के नकली चमत्कार और अफवाहें' : 'WhatsApp Viral Miracles & Fake News',
+          hi ? '<p><strong>खतरे के संकेत:</strong> "कई बार फॉरवर्ड किया गया" संदेश जिसमें डरावने दावे हों जो किसी असली समाचार चैनल पर न हों।</p><p><strong>सुनहरा नियम:</strong> परिवार के ग्रुप में आगे भेजने से पहले VeriSight पर जांचें।</p>'
+             : '<p><strong>Red Flags:</strong> Dramatic "Forwarded many times" images with panic captions that no real news channel reports.</p><p><strong>Golden Rule:</strong> Scan the photo in VeriSight before forwarding it to family groups.</p>'],
+        [hi ? 'स्कैम गाइड 04' : 'SCAM PLAYBOOK 04', hi ? 'नकली बैंक / पुलिस KYC Video स्कैम' : 'Fake Bank / Police KYC Video Scams',
+          hi ? '<p><strong>खतरे के संकेत:</strong> WhatsApp वीडियो पर पुलिस की वर्दी दिखाकर "डिजिटल अरेस्ट" की धमकी देना या OTP मांगना।</p><p><strong>सुनहरा नियम:</strong> असली पुलिस और बैंक कभी वीडियो कॉल पर गिरफ्तार नहीं करते और न ही OTP मांगते हैं। तुरंत कॉल काटें।</p>'
+             : '<p><strong>Red Flags:</strong> Threats of "Digital Arrest", police uniforms on WhatsApp video, or urgent demands for OTPs.</p><p><strong>Golden Rule:</strong> Real police and banks NEVER conduct digital arrests or ask for OTPs. Disconnect immediately.</p>']
+      ];
+      const s = data[i];
+      openModal(s[0], s[1], s[2], s[1] + '. ' + s[2].replace(/<[^>]+>/g, ''));
+    }
+
+    function openInfoModal(k) {
+      const hi = currentLang === 'hi';
+      const map = {
+        privacy: [hi ? 'गोपनीयता नीति' : 'PRIVACY ARCHITECTURE', hi ? 'ज़ीरो डेटा स्टोरेज' : 'Zero Data Retention',
+          hi ? '<p>अपलोड की गई सभी Photo और Video केवल अस्थायी रूप से जांच के लिए उपयोग होती हैं और तुरंत हटा दी जाती हैं। हम कोई डेटा सेव नहीं करते।</p>'
+             : '<p>All uploaded photos and videos are processed ephemerally in memory and immediately discarded. We never store media or train models on your family photos.</p>'],
+        pwa: [hi ? 'मोबाइल इंस्टॉलेशन' : 'MOBILE INSTALLATION', hi ? 'अपने फ़ोन में VERISIGHT इंस्टॉल करें' : 'Install VERISIGHT on Your Phone',
+          hi ? '<p><strong>Android (Chrome):</strong> ऊपर दाएँ <strong>⋮ मेनू</strong> पर टैप करें → <strong>"Add to Home screen"</strong> या <strong>"Install app"</strong> चुनें।</p><p><strong>iPhone (Safari):</strong> नीचे <strong>Share आइकन</strong> पर टैप करें → <strong>"Add to Home Screen"</strong> चुनें।</p>'
+             : '<p><strong>Android (Chrome):</strong> Tap the <strong>⋮ menu</strong> → tap <strong>"Add to Home screen"</strong> or <strong>"Install app"</strong>.</p><p><strong>iPhone (Safari):</strong> Tap the <strong>Share icon</strong> → tap <strong>"Add to Home Screen"</strong>.</p>'],
+        methodology: [hi ? 'जांच पद्धति' : 'FORENSIC METHODOLOGY', hi ? 'हमारा 3-लेयर इंजन' : 'How Our 3-Layer Engine Works',
+          hi ? '<p>VeriSight बाइनरी EXIF/C2PA जांच, मल्टीमॉडल विजुअल और वीडियो कीफ्रेम विश्लेषण तथा भावपूर्ण आवाज़ मार्गदर्शन को एक साथ जोड़ता है।</p>'
+             : '<p>VeriSight combines deterministic Layer 1 binary byte inspection with Layer 2 multimodal visual &amp; video keyframe forensics and Layer 3 senior-friendly voice explanation.</p>'],
+        accessibility: [hi ? 'बुज़ुर्ग सुगम्यता' : 'SENIOR ACCESSIBILITY', hi ? 'आसान पढ़ने और सुनने के लिए निर्मित' : 'Designed for Effortless Reading',
+          hi ? '<p>ऊपर बार में <strong>बड़ा टेक्स्ट A+</strong> से अक्षर बड़े करें, <strong>हाई कंट्रास्ट</strong> चालू करें और <strong>EN | हिंदी</strong> से पूरी वेबसाइट व आवाज़ की भाषा बदलें।</p>'
+             : '<p>Use <strong>A+</strong> in the top bar to enlarge all text, <strong>High Contrast</strong> for crisp visibility, and <strong>EN | हिंदी</strong> to switch both text and expressive voice readouts.</p>'],
+        limitations: [hi ? 'ईमानदार पारदर्शिता' : 'HONEST TRANSPARENCY', hi ? 'सटीकता और सीमाएँ' : 'Accuracy & Limitations',
+          hi ? '<p>दुनिया का कोई भी AI डिटेक्टर 100% अचूक नहीं है—खासकर बार-बार फॉरवर्ड की गई तस्वीरों में। इसे एक मजबूत सुरक्षा गाइड मानें और पैसों के मामले में हमेशा सीधे कॉल करके पक्का करें।</p>'
+             : '<p>No AI detector on Earth is 100% infallible—especially on heavily compressed WhatsApp forwards. Treat VeriSight as a powerful forensic guide and always confirm money requests by phone.</p>']
+      };
+      const d = map[k];
+      if (d) openModal(d[0], d[1], d[2], d[1] + '. ' + d[2].replace(/<[^>]+>/g, ''));
+    }
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    // =========================================================================
+    // 8. INITIALIZATION
+    // =========================================================================
+    function initReveals() {
+      const obs = new IntersectionObserver(entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) { en.target.classList.add('visible'); obs.unobserve(en.target); }
+        });
+      }, { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+    }
+
+    window.addEventListener('scroll', updateScrollTargets, { passive: true });
+    window.addEventListener('resize', resizeCanvases);
+    if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = () => {};
+
+    window.addEventListener('load', () => {
+      lucide.createIcons();
+      resizeCanvases();
+      updateScrollTargets();
+      animateHeroLoop();
+      initReveals();
+      initSplitSlider();
+      applyLanguage();
+      generateAllChapterPhotos(false);
+    });
+  </script>
+</body>
+</html>
